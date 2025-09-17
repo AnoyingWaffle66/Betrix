@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: NeuBet API
+  description: >
+    NeuBet is the system used by Neumont Casino Club to assist in running events
+    and automatically handling money transactions.
+  version: 1.0.0
+servers:
+  - url: https://neubet.eswizard.com
+    description: Production server for NeuBet (all requests proxy through Nginx)
+paths:
+  /:
+    get:
+      summary: Frontend entry point
+      description: >
+        Serves the NeuBet frontend application. Typically handled by Nginx proxy to the FrontEnd service.
+      responses:
+        '200':
+          description: Frontend served successfully
+
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Returns status of the API services
+      responses:
+        '200':
+          description: API is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+
+  /login/register:
+    post:
+      summary: Register a new user
+      description: Creates a new user with username, email, and password.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - email
+                - password
+              properties:
+                username:
+                  type: string
+                  example: johndoe
+                email:
+                  type: string
+                  format: email
+                  example: johndoe@example.com
+                password:
+                  type: string
+                  format: password
+                  example: P@ssw0rd!
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: User registered successfully
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Invalid request data
+
+  /login:
+    post:
+      summary: User login
+      description: Authenticates user and returns a JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+              properties:
+                username:
+                  type: string
+                  example: johndoe
+                password:
+                  type: string
+                  format: password
+                  example: P@ssw0rd!
+      responses:
+        '200':
+          description: Successful login with JWT token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                    description: JWT token for authenticated requests
+                    example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Invalid username or password
+
+components:
+  schemas: {}
