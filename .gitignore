@@ -1,0 +1,19 @@
+# Env files (secrets)
+.env
+
+# macOS, Windows, Linux system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor/IDE configs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Node modules (for frontend or Node services later)
+node_modules/
+
+# Optional: ignore local database files *if you map volumes to host*
+**/Data/
