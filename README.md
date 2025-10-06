@@ -28,15 +28,12 @@ It manages games, user logins, and related services, all containerized via Docke
 - Add new services to `docker-compose.yml`.
 - Provide service-specific `.env` files.
 - Configure Nginx routing accordingly.
-- Add tests to the `tests/` folder as the project grows.
 
 ## Environment Variables
 
 All environment variables are managed through `.env` files, not tracked by git for security. See `.env.example` for required keys.
 
-## Testing
 
-Basic test scaffolding is set up using [your testing framework here]. Add tests inside the `tests/` folder.
 
 ## License
 
@@ -48,5 +45,5 @@ Feel free to fork and submit pull requests, or update for future club presidents
 
 ## Contact
 
-For questions or help, contact [Your Name] or the Neumont Casino Club team.
+For questions or help, contact Matthew Stratton or the Neumont Casino Club team.
 
