@@ -37,11 +37,7 @@ All environment variables are managed through `.env` files, not tracked by git f
 
 ## License
 
-[Choose a license, see below.]
-
-## Contributing
-
-Feel free to fork and submit pull requests, or update for future club presidents!
+MIT License
 
 ## Contact
 
