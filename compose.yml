@@ -1,4 +1,20 @@
 services:
+
+  neubet-userservice:
+    build:
+      context: ./Services/UserService/
+      dockerfile: Dockerfile
+    image: neubetuserservice:latest
+    container_name: neubet-userservice
+    env_file:
+      - ./Services/UserService/.env
+    depends_on:
+      - neubet-mysql
+    ports:
+      - 3000:8080
+    networks:
+      - neubet-network
+
   neubet-mysql:
     image: mysql:latest
     container_name: neubet-mysql
@@ -7,8 +23,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     volumes:
-      - mysql_data:/var/lib/mysql
-      - ./Databases/MySQL/Setup/MysqlInit.sql:/docker-entrypoint-initdb.d/MysqlInit.sql:ro
+      - ./Databases/MySQL/Data:/var/lib/mysql
+      - ./Databases/MySQL/MysqlInit.sql:/docker-entrypoint-initdb.d/MysqlInit.sql:ro
     networks:
       - neubet-network
 

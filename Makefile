@@ -2,12 +2,20 @@ SHELL := /bin/bash
 
 .PHONY: up down logs rebuild status check-env help
 
+build: check-env
+	@echo "Building docker containers"
+	docker-compose up --build -d
+
 up: check-env
 	@echo "Starting docker containers..."
 	docker-compose up -d
 
+stop:
+	@echo "Stoping docker containers..."
+	docker-compose stop
+
 down:
-	@echo "Stopping docker containers..."
+	@echo "Destroying docker containers..."
 	docker-compose down
 
 logs:
@@ -28,7 +36,8 @@ check-env:
 help:
 	@echo "Available targets:"
 	@echo "  up        - Start docker containers"
-	@echo "  down      - Stop docker containers"
+	@echo "  down      - Destroy docker containers"
+	@echo "  stop      - Stop docker containers"
 	@echo "  logs      - Tail docker logs"
 	@echo "  rebuild   - Rebuild docker containers"
 	@echo "  status    - Show docker container status"
