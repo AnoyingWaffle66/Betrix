@@ -8,7 +8,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./Database/MySQL/Setup/MysqlInit.sql:/docker-entrypoint-initdb.d/MysqlInit.sql:ro
+      - ./Databases/MySQL/Setup/MysqlInit.sql:/docker-entrypoint-initdb.d/MysqlInit.sql:ro
     networks:
       - neubet-network
 
