@@ -1,21 +1,36 @@
-check-env:
-	@if [ ! -f .env ]; then \
-		echo "ERROR: .env file missing! Copy env.example to .env and fill in variables."; \
-		exit 1; \
-	fi
+SHELL := /bin/bash
 
-	@for dir in Services/*/ ; do \
-		if [ ! -f "$${dir}.env" ]; then \
-			echo "ERROR: Missing .env file in $$dir. Copy env.example to $$dir.env and fill in variables."; \
-			exit 1; \
-		fi \
-	done
+.PHONY: up down logs rebuild status check-env help
 
 up: check-env
+	@echo "Starting docker containers..."
 	docker-compose up -d
 
 down:
+	@echo "Stopping docker containers..."
 	docker-compose down
 
 logs:
+	@echo "Tailing docker logs..."
 	docker-compose logs -f
+
+rebuild: down
+	@echo "Rebuilding docker containers..."
+	docker-compose build --no-cache
+	$(MAKE) up
+
+status:
+	@docker-compose ps
+
+check-env:
+	@./BuildScripts/check_env.py
+
+help:
+	@echo "Available targets:"
+	@echo "  up        - Start docker containers"
+	@echo "  down      - Stop docker containers"
+	@echo "  logs      - Tail docker logs"
+	@echo "  rebuild   - Rebuild docker containers"
+	@echo "  status    - Show docker container status"
+	@echo "  check-env - Ensure all .env files are valid and filled in"
+
