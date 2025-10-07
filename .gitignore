@@ -16,4 +16,4 @@ Desktop.ini
 node_modules/
 
 # Optional: ignore local database files *if you map volumes to host*
-**/Data/
+**/Data/**
