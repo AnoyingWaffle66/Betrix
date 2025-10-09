@@ -7,8 +7,16 @@ public class User
 {
 
     [Key]
-    [Column("UserId")]
+    [Column("userId")]
     public int UserId { get; set; }
+    
+    [Required]
+    [Column("firstName")]
+    public string? FirstName { get; set; }
+
+    [Required]
+    [Column("lastName")]
+    public string? LastName { get; set; }
 
     [Required]
     [Column("email")]
