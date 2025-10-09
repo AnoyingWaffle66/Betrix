@@ -17,7 +17,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddEnvironmentVariables();
 
 var env = Environment.GetEnvironmentVariables();
-string connectionString = $"Server=localhost:3306;Database={env["DATABASE_NAME"]};USER ID={env["DATABASE_USER"]};Password={env["DATABASE_PASSWORD"]};SslMode=none";
+string connectionString = $"Server={env["DATABASE_SERVER"]};Database={env["DATABASE_NAME"]};USER ID={env["DATABASE_USER"]};Password={env["DATABASE_PASSWORD"]};AllowPublicKeyRetrieval=True;SslMode=none";
 
 builder.Services.AddDbContext<UserServiceDBContext>(options =>
     options.UseMySQL(connectionString)
@@ -56,6 +56,8 @@ builder.Services.AddCors(options =>
 });
 */
 
+builder.Services.AddHealthChecks(); 
+
 // JWT Auth
 builder.Services.AddAuthentication(options =>
 {
@@ -85,5 +87,7 @@ app.UseCors("AllowNginX");
 //app.UseCors(options => options.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
 
 app.MapControllers();
+
+app.MapHealthChecks("/Health");
 
 app.Run();

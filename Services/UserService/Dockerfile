@@ -11,4 +11,6 @@ WORKDIR /App
 COPY --from=build /App/out .
 COPY --from=build /App/Properties ./Properties
 
+RUN apt-get update && apt-get install -y curl
+
 ENTRYPOINT ["dotnet", "UserService.dll"]

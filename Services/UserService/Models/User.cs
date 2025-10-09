@@ -3,6 +3,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
+[Table("user")]
 public class User
 {
 
@@ -12,23 +13,23 @@ public class User
     
     [Required]
     [Column("firstName")]
-    public string? FirstName { get; set; }
+    public required string FirstName { get; set; }
 
     [Required]
     [Column("lastName")]
-    public string? LastName { get; set; }
+    public required string LastName { get; set; }
 
     [Required]
     [Column("email")]
-    public string? Email { get; set; }
+    public required string Email { get; set; }
 
     [Required]
     [Column("username")]
-    public string? Username { get; set; }
+    public required string Username { get; set; }
 
     [Required]
     [Column("password")]
-    public string? Password { get; set; }
+    public required string Password { get; set; }
 
     public User() { }
 
