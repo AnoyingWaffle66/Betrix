@@ -30,6 +30,9 @@ public class User
     [Required]
     [Column("password")]
     public required string Password { get; set; }
+    [Required]
+    [Column("role")]
+    public string Role { get; set; } = "user";
 
     public User() { }
 

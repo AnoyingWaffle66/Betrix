@@ -1,12 +1,16 @@
 namespace UserService;
 
-using System.ComponentModel.DataAnnotations;
+using System.IdentityModel.Tokens.Jwt;
+using System.Net.Http.Headers;
+using System.Security.Claims;
+using System.Text;
 using System.Text.RegularExpressions;
 using AutoMapper;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using MySql.Data.MySqlClient;
-using Org.BouncyCastle.Asn1.Iana;
 
 [Route("/")]
 [ApiController]
@@ -16,10 +20,13 @@ public class UserHTTPController : ControllerBase
 
     private readonly IMapper _mapper;
 
-    public UserHTTPController(UserServiceDBContext dbContext, IMapper mapper)
+    private readonly IConfiguration _config;
+
+    public UserHTTPController(UserServiceDBContext dbContext, IMapper mapper, IConfiguration config)
     {
         _dbContext = dbContext;
         _mapper = mapper;
+        _config = config;
     }
 
     [HttpPost]
@@ -66,7 +73,55 @@ public class UserHTTPController : ControllerBase
 
     }
 
+    [HttpPost]
+    [Route("Login")]
+    public async Task<IActionResult> Login([FromBody] LoginDTO loginInfo)
+    {
+        if (String.IsNullOrEmpty(loginInfo.Username) && String.IsNullOrEmpty(loginInfo.Email)) return StatusCode(400, "Missing Username or Password");
+        User? user;
+        try
+        {
+            user = await _dbContext.Users.FirstOrDefaultAsync(u => (u.Username == loginInfo.Username || u.Email == loginInfo.Email) && u.Password == Utils.GetHashedString(loginInfo.Password));
+        }
+        catch (MySqlException e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500, "Database Error");
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500);
+        }
+
+        if (user == null) return StatusCode(401);
+        Console.WriteLine($"here: {_config["JWT_KEY"]}, {_config["JWT_ISSUER"]}, {_config["JWT_AUDIENCE"]}");
+        
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT_KEY"]!));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
+            new Claim(JwtRegisteredClaimNames.Iat, new DateTimeOffset(DateTime.UtcNow).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
+            new Claim(ClaimTypes.Role, user.Role),
+        };
+
+
+        var token = new JwtSecurityToken(
+            issuer: _config["JWT_ISSUER"],
+            audience: _config["JWT_AUDIENCE"],
+            claims: claims,
+            expires: loginInfo.RememberMe ? DateTime.UtcNow.AddDays(30) : DateTime.UtcNow.AddHours(10),
+            signingCredentials: creds
+        );
+
+        return StatusCode(201, new JwtSecurityTokenHandler().WriteToken(token));
+
+    }
+
     [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Test()
     {
         IActionResult result = new StatusCodeResult(200);

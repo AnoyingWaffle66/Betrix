@@ -15,9 +15,9 @@ using Microsoft.Extensions.DependencyInjection;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.AddEnvironmentVariables();
+var config = builder.Configuration;
 
-var env = Environment.GetEnvironmentVariables();
-string connectionString = $"Server={env["DATABASE_SERVER"]};Database={env["DATABASE_NAME"]};USER ID={env["DATABASE_USER"]};Password={env["DATABASE_PASSWORD"]};AllowPublicKeyRetrieval=True;SslMode=none";
+string connectionString = $"Server={config["DATABASE_SERVER"]};Database={config["DATABASE_NAME"]};USER ID={config["DATABASE_USER"]};Password={config["DATABASE_PASSWORD"]};AllowPublicKeyRetrieval=True;SslMode=none";
 
 builder.Services.AddDbContext<UserServiceDBContext>(options =>
     options.UseMySQL(connectionString)
@@ -58,6 +58,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddHealthChecks(); 
 
+        Console.WriteLine($"here: {config["JWT_KEY"]}, {config["JWT_ISSUER"]}, {config["JWT_AUDIENCE"]}");
 // JWT Auth
 builder.Services.AddAuthentication(options =>
 {
@@ -68,19 +69,22 @@ builder.Services.AddAuthentication(options =>
 {
     o.TokenValidationParameters = new TokenValidationParameters
     {
-        ValidIssuer = (string?) env["JWT_ISSUER"],
-        ValidAudience = (string?) env["JWT_AUDIENCE"],
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes((string?) env["JWT_KEY"]!)),
+        ValidIssuer = config["JWT_ISSUER"],
+        ValidAudience = config["JWT_AUDIENCE"],
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["JWT_KEY"]!)),
         ValidateIssuer = true,
         ValidateAudience = true,
         ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero,
+        ClockSkew = TimeSpan.FromSeconds(30),
         ValidateIssuerSigningKey = true
     };
 });
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseCors("AllowFrontEnd");
 app.UseCors("AllowNginX");
