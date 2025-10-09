@@ -31,7 +31,8 @@ status:
 	@docker-compose ps
 
 check-env:
-	@./BuildScripts/check_env.py
+	@python3 ./BuildScripts/check_env.py
+	@echo -e "\033[92mEnvironment Check passed, proceeding to target... \033[0m\n"
 
 help:
 	@echo "Available targets:"

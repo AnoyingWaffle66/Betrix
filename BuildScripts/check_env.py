@@ -1,69 +1,79 @@
-#!/usr/bin/env python3
-import sys
-from pathlib import Path
+import os
+import re
 
-def parse_env_file(filepath):
-    """Parse an env file into a dict of key-value pairs, ignoring comments and empty lines."""
-    env_vars = {}
-    with open(filepath, 'r', encoding='utf-8') as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith('#'):
-                continue
-            if '=' not in line:
-                print(f"ERROR: Invalid line (no '=') in {filepath}: {line}")
-                sys.exit(1)
-            key, value = line.split('=', 1)
-            key = key.strip()
-            value = value.strip()
-            if not key:
-                print(f"ERROR: Empty key in {filepath}")
-                sys.exit(1)
-            if key in env_vars:
-                print(f"ERROR: Duplicate key '{key}' in {filepath}")
-                sys.exit(1)
-            env_vars[key] = value
-    return env_vars
+RED = '\033[91m'
+GREEN = '\033[92m'
+YELLOW = '\033[93m'
+RESET = '\033[0m'
 
-def check_env(service_name, env_example_path, env_path):
-    print(f"Checking {service_name} .env file...")
-    if not env_path.exists():
-        print(f"ERROR in {service_name}: Missing .env file at {env_path}. Copy env.example and fill in variables.")
-        sys.exit(1)
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 
-    env_example_vars = parse_env_file(env_example_path)
-    env_vars = parse_env_file(env_path)
+def abort(message):
+    print(F"{RED}ERROR OCCURED:\n\t{message}\n{RED}ABORTING{RESET}")
+    exit(1)
 
-    for key in env_example_vars:
-        if key not in env_vars:
-            print(f"ERROR in {service_name}: Missing key '{key}' in {env_path}")
-            sys.exit(1)
-        if env_vars[key].strip() == '':
-            print(f"ERROR in {service_name}: Key '{key}' in {env_path} is empty or whitespace")
-            sys.exit(1)
+def check_needs_quotes(key, value):
+    print(key,value)
+    if ((value.startswith('"') and value.endswith('"')) or (value.startswith("'") and value.endswith("'"))): return
+    if bool(re.search(r'[ \t$#&!]', value)): print(f"{YELLOW}WARNING: Value for {key} contains a special character and should be quoted")
 
-    print(f"Done checking {service_name} .env")
+def check_env_and_example(directory_path):
+    example_file_path = os.path.join(directory_path, "env.example")
+    if not os.path.exists(example_file_path): return False
+
+    env_file_path = os.path.join(directory_path, '.env')
+    if not os.path.exists(env_file_path):
+        print(f"{RED}Error: example.env file is present, but .env file not found\n\tABORTING BUILD{RESET}")
+        exit(1)
+
+    vars = []
+    try:
+        with open(example_file_path, 'r') as example_file:
+            for line in example_file:
+                if not line.strip() or line.startswith('#'): continue
+                parts = line.split("=", 1)
+                if len(parts) < 2: abort("One or more line is missing a key or value")
+                parts[0] = parts[0].strip();
+                parts[1] = parts[1].strip();
+                vars.append(parts[0])
+
+    except Exception as e:
+        abort(f"{RED}UNEXPECTED ERROR: {RESET}{e}")
+        
+    try:
+        with open(env_file_path, 'r') as env_file:
+            for line in env_file:
+                if not line.strip() or line.startswith('#'): continue
+                parts = line.split("=", 1)
+                if len(parts) < 2: abort("One or more line is missing a key or value")
+                parts[0] = parts[0].strip();
+                parts[1] = parts[1].strip();
+                if parts[0] in vars: vars.remove(parts[0])
+
+    except Exception as e:
+        abort(f"{RED}UNEXPECTED ERROR: {RESET}{e}")
+        
+    if vars: abort(f"The following variables not present in .env file:\n\t\t{YELLOW}{' '.join(vars)}")
+    return True
+
+
 
 def main():
-    root = Path(__file__).resolve().parent.parent
-    print(f"Using project root: {root}")
-
-    root_env_example = root / 'env.example'
-    root_env = root / '.env'
-
-    if root_env_example.exists():
-        check_env("Project Root", root_env_example, root_env)
-
-    services_dir = root / 'Services'
-    if services_dir.exists():
-        for service_dir in services_dir.iterdir():
-            if service_dir.is_dir():
-                env_example_path = service_dir / 'env.example'
-                env_path = service_dir / '.env'
-                if env_example_path.exists():
-                    check_env(service_dir.name, env_example_path, env_path)
-
-    print("All .env files are valid and properly filled.")
+    print(f"{YELLOW}Checking for ENV in Project Root...{RESET}")
+    if not check_env_and_example(ROOT_DIR):
+        exit(1)
+    print(f"{GREEN}Check Successful\n{RESET}")
+    
+    services_path = os.path.join(ROOT_DIR, "Services")
+    
+    for item in os.listdir(services_path):
+        folder_path = os.path.join(services_path, item)
+        if os.path.isdir(folder_path):
+            print(f"{YELLOW}Checking {item} Directory...{RESET}")
+            if check_env_and_example(folder_path):
+                print(f"{GREEN}.env File verified{RESET}")
+            else:
+                print(f"{YELLOW}No env.example File Found{RESET}")
 
 if __name__ == '__main__':
     main()
