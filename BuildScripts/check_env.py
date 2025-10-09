@@ -13,9 +13,8 @@ def abort(message):
     exit(1)
 
 def check_needs_quotes(key, value):
-    print(key,value)
     if ((value.startswith('"') and value.endswith('"')) or (value.startswith("'") and value.endswith("'"))): return
-    if bool(re.search(r'[ \t$#&!]', value)): print(f"{YELLOW}WARNING: Value for {key} contains a special character and should be quoted")
+    if bool(re.search(r'[ \t$#&!+=]', value)): print(f"{YELLOW}WARNING: Value for {key} contains a special character and should be quoted")
 
 def check_env_and_example(directory_path):
     example_file_path = os.path.join(directory_path, "env.example")
@@ -34,7 +33,6 @@ def check_env_and_example(directory_path):
                 parts = line.split("=", 1)
                 if len(parts) < 2: abort("One or more line is missing a key or value")
                 parts[0] = parts[0].strip();
-                parts[1] = parts[1].strip();
                 vars.append(parts[0])
 
     except Exception as e:
@@ -48,6 +46,7 @@ def check_env_and_example(directory_path):
                 if len(parts) < 2: abort("One or more line is missing a key or value")
                 parts[0] = parts[0].strip();
                 parts[1] = parts[1].strip();
+                check_needs_quotes(parts[0], parts[1])
                 if parts[0] in vars: vars.remove(parts[0])
 
     except Exception as e:
