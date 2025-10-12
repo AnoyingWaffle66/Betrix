@@ -58,7 +58,6 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddHealthChecks(); 
 
-        Console.WriteLine($"here: {config["JWT_KEY"]}, {config["JWT_ISSUER"]}, {config["JWT_AUDIENCE"]}");
 // JWT Auth
 builder.Services.AddAuthentication(options =>
 {
