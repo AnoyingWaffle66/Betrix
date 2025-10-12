@@ -20,7 +20,7 @@ It manages games, user logins, and related services, all containerized via Docke
 ### Setup
 
 1. Copy `.env.example` to `.env` and fill in all required environment variables.
-2. Run `make up` to start all containers.
+2. Run `make up` to start all containers or run `make` to build the system.
 3. Access the system through the configured Nginx port.
 
 ### Adding New Services
