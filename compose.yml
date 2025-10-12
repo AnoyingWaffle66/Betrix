@@ -1,15 +1,15 @@
 services:
 
-  neubet-userservice:
+  user-service:
+    image: neubet/user-service:latest
+    container_name: userservice
     build:
       context: ./Services/UserService/
       dockerfile: Dockerfile
-    image: neubetuserservice:latest
-    container_name: neubet-userservice
     env_file:
       - ./Services/UserService/.env
     depends_on:
-      neubet-mysql:
+      mysql:
         condition: service_healthy
     ports:
       - 3000:8080
@@ -21,13 +21,36 @@ services:
       timeout: 5s
       retries: 5
 
-  neubet-mysql:
-    image: mysql:latest
-    container_name: neubet-mysql
+  placement-game-service:
+    image: neubet/placement-game-service:latest
+    container_name: placement-service
+    build:
+      context: ./Services/PlacementGameService/
+      dockerfile: Dockerfile
+    env_file:
+      - ./Services/UserService/.env
+    depends_on:
+      mysql:
+        condition: service_healthy
     ports:
-      - "${MYSQL_PORT}:3306"
+      - 3001:8080
+    networks:
+      - neubet-network
+    healthcheck:
+      test: ["CMD", "curl",  "http://localhost:8080/Health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+
+  mysql:
+    image: mysql:8.0.34
+    container_name: mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "${MYSQL_PORT}:3306"
     volumes:
       - ./Databases/MySQL/Data:/var/lib/mysql
       - ./Databases/MySQL/MysqlInit.sql:/docker-entrypoint-initdb.d/MysqlInit.sql:ro
@@ -39,14 +62,14 @@ services:
       timeout: 5s
       retries: 5
 
-  neubet-mongodb:
-    image: mongo:latest
-    container_name: neubet-mongodb
-    ports:
-      - "${MONGODB_PORT}:27017"
+  mongodb:
+    image: mongo:6.0.13
+    container_name: mongodb
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    ports:
+      - "${MONGODB_PORT}:27017"
     volumes:
       - mongodb_data:/data/db
     networks:
@@ -58,14 +81,14 @@ services:
       timeout: 5s
       retries: 5
 
-  neubet-redis:
-    image: redis:latest
-    container_name: neubet-redis
-    ports:
-      - "${REDIS_PORT}:6379"
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+  redis:
+    image: redis:7.2.3
+    container_name: redis
     volumes:
       - redis_data:/data
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    ports:
+      - "${REDIS_PORT}:6379"
     networks:
       - neubet-network
     healthcheck:
@@ -74,11 +97,11 @@ services:
       timeout: 5s
       retries: 5
 
-  neubet-nginx:
-    image: nginx:latest
-    container_name: neubet-nginx
+  nginx:
+    image: nginx:1.25.3-alpine
+    container_name: nginx
     depends_on:
-      neubet-userservice:
+      user-service:
         condition: service_healthy
     ports:
       - "${NGINX_PORT}:80"
