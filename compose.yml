@@ -21,8 +21,6 @@ services:
       timeout: 5s
       retries: 5
 
-
-
   neubet-mysql:
     image: mysql:latest
     container_name: neubet-mysql
