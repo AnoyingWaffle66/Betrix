@@ -11,6 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Configuration.AddEnvironmentVariables();
 var config = builder.Configuration;
 
+builder.Services.AddOpenApi();
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
@@ -22,7 +23,7 @@ builder.Services.AddControllers()
 builder.Services.AddAutoMapper(typeof(Program));
 
 builder.Services.AddHealthChecks(); 
-
+/*
 // JWT Auth
 builder.Services.AddAuthentication(options =>
 {
@@ -44,12 +45,14 @@ builder.Services.AddAuthentication(options =>
     };
 });
 builder.Services.AddAuthorization();
+*/
 
 var app = builder.Build();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapOpenApi("/api-schema");
 
 app.MapControllers();
 
