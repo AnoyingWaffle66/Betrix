@@ -27,10 +27,11 @@ public class PlacementGameHTTPController : ControllerBase
         return StatusCode(200);
     }
 
+
     [HttpGet]
     public async Task<IActionResult> test()
     {
-        return StatusCode(200);
+        return StatusCode(200, _config["SERVICE_URL"]);
     }
 
 }

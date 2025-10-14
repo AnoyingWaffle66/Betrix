@@ -22,8 +22,9 @@ builder.Services.AddControllers()
     
 builder.Services.AddAutoMapper(typeof(Program));
 
-builder.Services.AddHealthChecks(); 
-/*
+builder.Services.AddHealthChecks();
+builder.Services.AddHostedService<RegistryController>();
+
 // JWT Auth
 builder.Services.AddAuthentication(options =>
 {
@@ -45,14 +46,14 @@ builder.Services.AddAuthentication(options =>
     };
 });
 builder.Services.AddAuthorization();
-*/
+
 
 var app = builder.Build();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapOpenApi("/api-schema");
+app.MapOpenApi(config["SCHEMA_ENDPOINT"]);
 
 app.MapControllers();
 
