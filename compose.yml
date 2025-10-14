@@ -21,16 +21,42 @@ services:
       timeout: 5s
       retries: 5
 
+  admin-service:
+    image: neubet/admin-service:latest
+    container_name: adminservice
+    build:
+      context: ./Services/AdminService/
+      dockerfile: Dockerfile
+    env_file:
+      - ./Services/AdminService/.env
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    ports:
+      - 3002:8080
+    networks:
+      - neubet-network
+    healthcheck:
+      test: ["CMD", "curl",  "http://localhost:8080/Health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   placement-game-service:
     image: neubet/placement-game-service:latest
-    container_name: placement-service
+    container_name: placementgameservice
     build:
       context: ./Services/PlacementGameService/
       dockerfile: Dockerfile
     env_file:
-      - ./Services/UserService/.env
+      - ./Services/PlacementGameService/.env
+    environment:
+      - SERVICE_NAME="PlacementGame"
+      - SERVICE_URL=http://placment-service:8080/
     depends_on:
-      mysql:
+      registry-service:
         condition: service_healthy
     ports:
       - 3001:8080
@@ -42,7 +68,23 @@ services:
       timeout: 5s
       retries: 5
 
-
+  registry-service:
+    build:
+      context: ./Services/RegistryService/
+      dockerfile: Dockerfile
+    container_name: registryservice
+    env_file:
+      - ./Services/RegistryService/.env
+    ports:
+      - 5000:5000
+    networks:
+      - neubet-network
+    healthcheck:
+      test: ["CMD", "curl", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
 
   mysql:
     image: mysql:8.0.34
@@ -102,6 +144,8 @@ services:
     container_name: nginx
     depends_on:
       user-service:
+        condition: service_healthy
+      admin-service:
         condition: service_healthy
     ports:
       - "${NGINX_PORT}:80"
