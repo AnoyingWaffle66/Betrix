@@ -1,0 +1,63 @@
+# Ignore build outputs
+bin/
+obj/
+
+# VS Code settings folder
+.vscode/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Dotnet-specific files
+*.dll
+*.pdb
+*.exe
+*.app
+
+# Publish output folder
+publish/
+
+# Rider IDE files (if ever used)
+.idea/
+
+# OS files
+.DS_Store
+*.swp
+*~
+
+# Logs
+*.log
+
+# NuGet packages
+*.nupkg
+# The packages folder can be ignored because of PackageReference restore
+**/packages/*
+
+# Backup files
+*.bak
+*.backup
+
+# Dotnet cache folder
+.nuget/
+
+# ASP.NET Core runtime and cache
+*.vs/
+.vs/
+
+# Generated files
+*.g.cs
+*.g.i.cs
+
+# Database files (if any local DB)
+*.mdf
+*.ldf
+
+# Secrets (don't commit secrets.json or user secrets)
+secrets.json
+*.usersecrets
+
+# EF Core migrations history (optional)
+# Migrations/
