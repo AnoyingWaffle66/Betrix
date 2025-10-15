@@ -8,6 +8,7 @@ services:
       dockerfile: Dockerfile
     env_file:
       - ./Services/UserService/.env
+      - ./.env
     depends_on:
       mysql:
         condition: service_healthy
@@ -16,7 +17,7 @@ services:
     networks:
       - neubet-network
     healthcheck:
-      test: ["CMD", "curl",  "http://localhost:8080/Health"]
+      test: ["CMD", "curl",  "http://localhost:8080/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -29,6 +30,7 @@ services:
       dockerfile: Dockerfile
     env_file:
       - ./Services/AdminService/.env
+      - ./.env
     depends_on:
       mysql:
         condition: service_healthy
@@ -37,7 +39,7 @@ services:
     networks:
       - neubet-network
     healthcheck:
-      test: ["CMD", "curl",  "http://localhost:8080/Health"]
+      test: ["CMD", "curl",  "http://localhost:8080/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -62,7 +64,7 @@ services:
     networks:
       - neubet-network
     healthcheck:
-      test: ["CMD", "curl",  "http://localhost:8080/Health"]
+      test: ["CMD", "curl",  "http://localhost:8080/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -80,7 +82,7 @@ services:
     networks:
       - neubet-network
     healthcheck:
-      test: ["CMD", "curl",  "http://localhost:500/Health"]
+      test: ["CMD", "curl",  "http://localhost:500/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -107,12 +109,13 @@ services:
     image: mongo:6.0.13
     container_name: mongodb
     environment:
+      MONGO_INITDB_DATABASE: "neubet"
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
     ports:
       - "${MONGODB_PORT}:27017"
     volumes:
-      - mongodb_data:/data/db
+      - ./Databases/MongoDB/Data:/data/db
     networks:
       - neubet-network
     healthcheck:
