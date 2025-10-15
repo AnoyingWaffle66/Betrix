@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Collections.ObjectModel;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,7 +54,7 @@ var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapOpenApi(config["SCHEMA_ENDPOINT"]);
+app.MapOpenApi(config["SCHEMA_ENDPOINT"]!);
 
 app.MapControllers();
 

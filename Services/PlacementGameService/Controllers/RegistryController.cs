@@ -22,26 +22,41 @@ public class RegistryController : IHostedService, IDisposable
 
     public async Task Register()
     {
+        Console.WriteLine("Attemping Registration...");
         using StringContent postContent = new(JsonSerializer.Serialize(new { url = _config["SERVICE_URL"], serviceName = _config["SERVICE_NAME"], schemaEndpoint = _config["SCHEMA_ENDPOINT"], gameType = "PlacementGame" }), Encoding.UTF8, "application/json");
         HttpResponseMessage callResponse = await _client.PostAsync("http://registry-service:5000/register", postContent);
         try
         {
             callResponse.EnsureSuccessStatusCode();
-            _registered = true;
+        }
+        catch (HttpRequestException e)
+        {
+            if (e.StatusCode == System.Net.HttpStatusCode.Conflict) Console.WriteLine("Service already regstered under that name: check conflicts or wait for registries past TTL are cleared");
+            Console.WriteLine("Failed to register");
+            _registered = false;
+            return;
         }
         catch
         {
             _registered = false;
             Console.WriteLine("Failed to register");
+            _registered = false;
             return;
         }
+        _registered = true;
         var response = await callResponse.Content.ReadAsStringAsync();
         Console.WriteLine("REGISTERED", response);
     }
 
     public async void SendHeartbeat(Object? info)
     {
-        if (!_registered) await Register();
+        if (!_registered)
+        {
+            Console.WriteLine("Service not registed. REGISTERING");
+            await Register();
+            return;
+        }
+        Console.WriteLine("Sending Heartbeat...");
         using StringContent postContent = new(JsonSerializer.Serialize(new { serviceName = _config["SERVICE_NAME"] }), Encoding.UTF8, "application/json");
         HttpResponseMessage callResponse = await _client.PostAsync("http://registry-service:5000/heartbeat", postContent);
         try
@@ -64,6 +79,7 @@ public class RegistryController : IHostedService, IDisposable
             return;
         }
         var response = await callResponse.Content.ReadAsStringAsync();
+        Console.WriteLine("Heartbeat Sent", response);
     }
 
     public void Dispose()
@@ -71,12 +87,11 @@ public class RegistryController : IHostedService, IDisposable
         _timer?.Dispose();
     }
 
-    public Task StartAsync(CancellationToken cancellationToken)
+    public async Task StartAsync(CancellationToken cancellationToken)
     {
-        Console.WriteLine("Regsitering");
-        Console.WriteLine("Starting Heartbeat");
-        _timer = new Timer(SendHeartbeat, null, TimeSpan.Zero, TimeSpan.FromSeconds(30));
-        return _compleatedTask;
+        Console.WriteLine("Starting Registration and Heartbeat Cycle");
+        _timer = new Timer(SendHeartbeat, null, TimeSpan.Zero, TimeSpan.FromSeconds(20));
+        return;
     }
 
     public Task StopAsync(CancellationToken cancellationToken)
