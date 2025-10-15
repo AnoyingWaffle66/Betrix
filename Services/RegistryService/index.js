@@ -10,20 +10,36 @@ function validateBody(body){
   return (!body.url || !body.serviceName || !body.gameType || !body.schemaEndpoint) ? false : true;
 }
 
+function cleanRegistry(){
+  for (const service in registry) {
+    if (registry[service].ttl < Date.now()){
+      console.log(`deleting ${service}`);
+      delete(registry[service]);
+    }
+  }
+}
+
 app.post("/register", async (req, res) => {
   if (!await validateBody(req.body)){
     res.status(400).send({error: "One or more required feilds missing"});
-  } else {
-    var meta = {
-      url:req.body.url,
-      gameType:req.body.gameType,
-      schemaEndpoint:req.body.schemaEndpoint,
-      ttl: Date.now() + (40 * 1000)
-    }
-    registry[req.body.serviceName] = meta
-    
-    res.status(200).send("ok");
+    return;
   }
+  
+  if (registry[req.body.serviceName]){
+    res.status(409).send({error: "Service already registerd under that name"})
+    return;
+  }
+
+  var meta = {
+    url:req.body.url,
+    gameType:req.body.gameType,
+    schemaEndpoint:req.body.schemaEndpoint,
+    ttl: Date.now() + (40 * 1000)
+  }
+  registry[req.body.serviceName] = meta
+    
+  res.status(200).send("ok");
+  
 });
 
 app.post("/heartbeat", (req, res) => {
@@ -44,11 +60,12 @@ app.get("/registered", async (req, res) => {
   res.status(200).send(registry);
 })
 
-app.get("/health", (req, res) => {
+app.get("/Health", (req, res) => {
   res.status(200).send("healthy");
 })
 
 app.listen(PORT, function (err) {
-    if (err) console.log(err);
-    console.log("Server listening on PORT", PORT);
+  if (err) console.log(err);
+  console.log("Server listening on PORT", PORT);
+  setInterval(cleanRegistry, 30000);
 });
