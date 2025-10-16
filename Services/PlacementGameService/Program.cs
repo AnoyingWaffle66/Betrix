@@ -58,6 +58,6 @@ app.MapOpenApi(config["SCHEMA_ENDPOINT"]!);
 
 app.MapControllers();
 
-app.MapHealthChecks("/Health");
+app.MapHealthChecks("/health");
 
 app.Run();

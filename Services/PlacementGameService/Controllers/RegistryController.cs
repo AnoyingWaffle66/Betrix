@@ -63,20 +63,21 @@ public class RegistryController : IHostedService, IDisposable
         {
             callResponse.EnsureSuccessStatusCode();
         }
-        catch (HttpRequestException e)
+        catch (Exception ex)
         {
-            if (e.StatusCode == System.Net.HttpStatusCode.NotFound)
+            if (ex is HttpRequestException httpEx)
             {
-                Console.WriteLine("Error: Received not registerd error. Attempting ot register");
-                _registered = false;
-                await Register();
-                throw;
+                if (httpEx.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    Console.WriteLine("Error: Received not registered error. Attempting to register");
+                    _registered = false;
+                    await Register();
+
+                }
             }
-        }
-        catch
-        {
+
             Console.WriteLine("Failed to send heartbeat");
-            return;
+            _registered = false;
         }
         var response = await callResponse.Content.ReadAsStringAsync();
         Console.WriteLine("Heartbeat Sent", response);
@@ -90,7 +91,7 @@ public class RegistryController : IHostedService, IDisposable
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         Console.WriteLine("Starting Registration and Heartbeat Cycle");
-        _timer = new Timer(SendHeartbeat, null, TimeSpan.Zero, TimeSpan.FromSeconds(20));
+        _timer = new Timer(SendHeartbeat, null, TimeSpan.Zero, TimeSpan.FromSeconds(5));
         return;
     }
 
