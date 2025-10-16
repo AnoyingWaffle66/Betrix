@@ -91,6 +91,6 @@ app.UseCors("AllowNginX");
 
 app.MapControllers();
 
-app.MapHealthChecks("/Health");
+app.MapHealthChecks("/health");
 
 app.Run();
