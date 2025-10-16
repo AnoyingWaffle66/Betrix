@@ -56,6 +56,6 @@ app.MapOpenApi("/api-schema");
 
 app.MapControllers();
 
-app.MapHealthChecks("/Health");
+app.MapHealthChecks("/health");
 
 app.Run();

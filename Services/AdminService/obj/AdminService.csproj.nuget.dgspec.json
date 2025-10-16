@@ -55,6 +55,10 @@
             "Microsoft.AspNetCore.OpenApi": {
               "target": "Package",
               "version": "[9.0.3, )"
+            },
+            "mongodb.driver": {
+              "target": "Package",
+              "version": "[3.5.0, )"
             }
           },
           "imports": [
