@@ -34,6 +34,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      registry-service:
+        condition: service_healthy
     ports:
       - 3001:8080
     networks:
@@ -53,11 +55,13 @@ services:
     env_file:
       - ./Services/PlacementGameService/.env
     environment:
-      - SERVICE_NAME=PlacementGame
-      - SERVICE_URL="http://placmentgameservice:8080/"
-      - SCHEMA_ENDPOINT="/api-schema"
+      SERVICE_NAME: PlacementGame
+      SERVICE_URL: http://placmentgameservice:8080/
+      SCHEMA_ENDPOINT: /api-schema
     depends_on:
       mysql:
+        condition: service_healthy
+      registry-service:
         condition: service_healthy
     ports:
       - 3002:8080
@@ -82,7 +86,7 @@ services:
     networks:
       - neubet-network
     healthcheck:
-      test: ["CMD", "curl",  "http://localhost:500/health"]
+      test: ["CMD", "curl",  "http://localhost:5000/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -109,7 +113,7 @@ services:
     image: mongo:6.0.13
     container_name: mongodb
     environment:
-      MONGO_INITDB_DATABASE: "neubet"
+      MONGO_INITDB_DATABASE: neubet
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
     ports:

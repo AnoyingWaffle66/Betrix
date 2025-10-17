@@ -1,7 +1,9 @@
 namespace AdminService;
 
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.Mvc;
+using MongoDB.Bson;
 
 [Route("/")]
 [ApiController]
@@ -32,7 +34,7 @@ public class AdminHTTPController : ControllerBase
         catch (HttpRequestException e)
         {
             Console.WriteLine(e);
-            int statusCode = (int)e.StatusCode!;
+            int statusCode = (int) e.StatusCode!;
             if (statusCode >= 500)
             {
                 return StatusCode(502, "Upstream Service Error");
@@ -48,11 +50,55 @@ public class AdminHTTPController : ControllerBase
         }
     }
 
-    [HttpPost]
-    [Route("/create")]
+    [HttpGet]
+    [Route("/game-schema/{gameType}")]
     public async Task<IActionResult> CreateGame(string gameType)
     {
-        return StatusCode(200);
+        try
+        {
+            var urlResponse = await _httpClient.GetAsync($"http://registryservice:5000/registered/{gameType}/url");
+            var schemaEndpointResponse = await _httpClient.GetAsync($"http://registryservice:5000/registered/{gameType}/schema");
+            urlResponse.EnsureSuccessStatusCode();
+            schemaEndpointResponse.EnsureSuccessStatusCode();
+            var schemaEndpoint = await schemaEndpointResponse.Content.ReadAsStringAsync();
+            var url = await urlResponse.Content.ReadAsStringAsync();
+
+            schemaEndpoint = schemaEndpoint?.Trim();
+            url = url?.Trim();
+            
+            if (string.IsNullOrEmpty(url) || string.IsNullOrEmpty(schemaEndpoint))
+            {
+                return StatusCode(400, "URL or Schema endpoint is null or empty for given service");
+            }
+
+            var basePath = new Uri(url);
+            var fullPath = new Uri(basePath, schemaEndpoint);
+
+            Console.WriteLine(fullPath);
+
+            var schemaResponse = await _httpClient.GetAsync(fullPath);
+            schemaResponse.EnsureSuccessStatusCode();
+            var schema = await schemaResponse.Content.ReadAsStringAsync();
+            return StatusCode(200, schema);
+            
+        }
+        catch (HttpRequestException e)
+        {
+            Console.WriteLine(e);
+            int statusCode = (int) e.StatusCode!;
+            if (statusCode >= 500)
+            {
+                return StatusCode(502, "Upstream Service Error");
+            }
+            else
+            {
+                return StatusCode(statusCode);
+            }
+        }
+        catch
+        {
+            return StatusCode(500);
+        }
     }
 
     [HttpGet]
