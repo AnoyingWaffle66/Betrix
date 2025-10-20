@@ -9,8 +9,7 @@ function validateBody(body) {
   return (
     body.url && body.url.trim() !== "" &&
     body.serviceName && body.serviceName.trim() !== "" &&
-    body.gameType && body.gameType.trim() !== "" &&
-    body.schemaEndpoint && body.schemaEndpoint.trim() !== ""
+    body.gameType && body.gameType.trim() !== ""
   );
 }
 
@@ -64,22 +63,6 @@ app.get("/registered/:serviceName/url", async (req, res) => {
   }
 });
 
-app.get("/registered/:serviceName/schema", async (req, res) => {
-  try {
-    var serviceName = req.params.serviceName;
-    if (!(serviceName in registry)) {
-      res.status(404).send({ error: "Service not found" });
-      return;
-    } else {
-      service = registry[serviceName];
-      res.status(200).send(service.schemaEndpoint);
-    }
-  } catch (err) {
-    console.error(err);
-    res.status(500).send({ error: "Internal Server Error" });
-  }
-});
-
 app.post("/register", async (req, res) => {
   try {
     if (!await validateBody(req.body)) {
@@ -95,7 +78,6 @@ app.post("/register", async (req, res) => {
     var meta = {
       url: req.body.url,
       gameType: req.body.gameType,
-      schemaEndpoint: req.body.schemaEndpoint,
       ttl: Date.now() + (15 * 1000)
     };
     registry[req.body.serviceName] = meta;
@@ -129,5 +111,5 @@ app.get("/health", (req, res) => {
 app.listen(PORT, function (err) {
   if (err) console.log(err);
   console.log("Server listening on PORT", PORT);
-  setInterval(cleanRegistry, 30000);
+  setInterval(cleanRegistry, 15000);
 });
