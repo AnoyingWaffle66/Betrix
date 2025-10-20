@@ -2,17 +2,55 @@
 
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
-public class CreateDTO : IValidatableObject
+#nullable enable
+public class CreateDTO : DTO, IValidatableObject
 {
     [Required]
     public required int MinOptions { get; set; }
 
     [Required]
     public required int MaxOptions { get; set; }
+    
+    [Required]
+    [JsonIgnore]
+    public required Dictionary<int, double> PlacmentMultipliers { get; set; }
 
     [Required]
-    public required Dictionary<int, double> PlacmentMultipliers { get; set; }
+    [JsonPropertyName("PlacmentMultipliers")]
+    [ExpectedKey(typeof(int))]
+    public Dictionary<string, double> PlacmentMultipliersJson
+    {
+        get
+        {
+            return PlacmentMultipliers.ToDictionary(
+                pair => pair.Key.ToString(),
+                pair => pair.Value
+                );
+        }
+        set
+        {
+            PlacmentMultipliers = new Dictionary<int, double>();
+            foreach (var val in value)
+            {
+                try
+                {
+                    PlacmentMultipliers.Add(int.Parse(val.Key), val.Value);
+                }
+                catch (FormatException)
+                {
+                    throw new JsonException($"Invalid placement multiplier key: '{val.Key}' is not a valid integer.");
+                }
+                catch (OverflowException)
+                {
+                    throw new JsonException($"Invalid placement multiplier key: '{val.Key}' is outside the range of an integer.");
+                }
+            }
+        }
+    }
+
 
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -20,7 +58,7 @@ public class CreateDTO : IValidatableObject
         if (PlacmentMultipliers.Count < 1 || PlacmentMultipliers.Count > MaxOptions) yield return new ValidationResult("Invalid number of Placment Multiplyer");
 
         if (!PlacmentMultipliers.ContainsKey(1)) yield return new ValidationResult("Placment Multiplyer Does Not Container First Place");
-        
+
         for (int i = 1; i <= PlacmentMultipliers.Count; i++)
         {
             if (!PlacmentMultipliers.ContainsKey(i)) yield return new ValidationResult("Placment Multipliers Not Contiguous");

@@ -1,0 +1,94 @@
+﻿namespace PlacementGameService;
+
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public abstract class DTO
+{
+
+    public static string GetJson(Type classType)
+    {
+
+        if (!typeof(DTO).IsAssignableFrom(classType)) throw new ArgumentException($"{classType} Must Inharet DTO");
+
+        List<ClassFields> fields = new List<ClassFields>();
+
+        foreach (var val in classType.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (val.GetCustomAttribute<JsonIgnoreAttribute>() != null) continue;
+            var name = val.GetCustomAttribute<JsonPropertyNameAttribute>() != null ? val.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name : val.Name;
+            var type = GetJsonType(val);
+            var required = val.GetCustomAttribute<RequiredAttribute>() == null ? false : true;
+
+            fields.Add(new ClassFields(name!, type, required));
+
+
+        }
+
+        return JsonSerializer.Serialize(fields);
+    }
+
+
+    private static string GetJsonType(PropertyInfo propInfo)
+    {
+        var propType = propInfo.PropertyType;
+
+        var typeString = GetNameFromType(propInfo.PropertyType);
+
+        if (typeString != null) return typeString;
+
+        if (propType.IsGenericType && propType.GetGenericTypeDefinition() == typeof(Dictionary<,>))
+        {
+            return GetDictionaryJsonType(propInfo);
+        }
+
+        if ((propType.IsArray || typeof(System.Collections.IEnumerable).IsAssignableFrom(propType)) && propType != typeof(string))
+        {
+            return "array";
+        }
+
+        return "object";
+    }
+
+    private static string GetDictionaryJsonType(PropertyInfo propInfo)
+    {
+        var expectedKeyAttribute = propInfo.GetCustomAttribute<ExpectedKeyAttribute>();
+        var types = propInfo.PropertyType.GetGenericArguments();
+
+
+        var key = expectedKeyAttribute == null ? types[0].ToString() : GetNameFromType(expectedKeyAttribute.KeyType);
+        var value = GetNameFromType(types[1]);
+
+        string JsonType = $"key-value pair ({key}, {value})";
+        return JsonType;
+    }
+
+    public static string GetNameFromType(Type propType)
+    {
+        switch (propType.FullName)
+        {
+            case "System.Boolean": return "boolean";
+            case "System.Byte": return "integer";
+            case "System.SByte": return "integer";
+            case "System.Int16": return "integer";
+            case "System.UInt16": return "integer";
+            case "System.Int32": return "integer";
+            case "System.UInt32": return "integer";
+            case "System.Int64": return "integer";
+            case "System.UInt64": return "integer";
+            case "System.Single": return "number";
+            case "System.Double": return "number";
+            case "System.Decimal": return "number";
+            case "System.String": return "string";
+            case "System.Char": return "string";
+            case "System.DateTime": return "string (date-time)";
+            case "System.Guid": return "string (uuid)";
+            case "System.Object": return "object";
+        }
+        return null!;
+    }
+
+}

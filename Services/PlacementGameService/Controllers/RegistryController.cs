@@ -25,7 +25,7 @@ public class RegistryController : IHostedService, IDisposable
     {
         Console.WriteLine("Attemping Registration...");
 
-        using StringContent postContent = new(JsonSerializer.Serialize(new { url = _config["SERVICE_URL"], serviceName = _config["SERVICE_NAME"], schemaEndpoint = _config["SCHEMA_ENDPOINT"], gameType = "PlacementGame" }), Encoding.UTF8, "application/json");
+        using StringContent postContent = new(JsonSerializer.Serialize(new { url = _config["SERVICE_URL"], serviceName = _config["SERVICE_NAME"], gameType = "PlacementGame" }), Encoding.UTF8, "application/json");
 
         HttpResponseMessage callResponse = await _client.PostAsync("http://registryservice:5000/register", postContent);
 

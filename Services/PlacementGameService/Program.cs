@@ -54,7 +54,7 @@ var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapOpenApi(config["SCHEMA_ENDPOINT"]!);
+app.MapOpenApi("/schema");
 
 app.MapControllers();
 
