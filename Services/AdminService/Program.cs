@@ -22,7 +22,9 @@ builder.Services.AddControllers()
     
 builder.Services.AddAutoMapper(typeof(Program));
 
-builder.Services.AddHealthChecks(); 
+builder.Services.AddHealthChecks();
+
+builder.Services.AddSingleton<MongoDBCRUDController>();
 
 // JWT Auth
 builder.Services.AddAuthentication(options =>
