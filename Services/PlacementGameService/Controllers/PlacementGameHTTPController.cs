@@ -3,8 +3,6 @@ namespace PlacementGameService;
 using Microsoft.AspNetCore.Mvc;
 using AutoMapper;
 using System.Text.Json;
-using System.Text.Json.Schema;
-using System.Text.Json.Serialization;
 
 [Route("/")]
 [ApiController]
@@ -23,7 +21,7 @@ public class PlacementGameHTTPController : ControllerBase
     }
 
     [HttpGet]
-    [Route("create-game")]
+    [Route("/create-game")]
     public async Task<IActionResult> GetCreateGameScehma()
     {
         return StatusCode(200, DTO.GetJson(typeof(CreateDTO)).ToString());
@@ -31,7 +29,7 @@ public class PlacementGameHTTPController : ControllerBase
 
     //[Authorize(Roles = "admin")]
     [HttpPost]
-    [Route("create-game")]
+    [Route("/create-game")]
     public async Task<IActionResult> CreateGame([FromBody] CreateDTO creationInfo)
     {
         _mapper.Map<PlacementGame>(creationInfo);
