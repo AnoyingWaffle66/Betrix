@@ -27,13 +27,14 @@ public class PlacementGameHTTPController : ControllerBase
         return StatusCode(200, DTO.GetJson(typeof(CreateDTO)).ToString());
     }
 
-    //[Authorize(Roles = "admin")]
     [HttpPost]
     [Route("/create-game")]
     public async Task<IActionResult> CreateGame([FromBody] CreateDTO creationInfo)
     {
-        _mapper.Map<PlacementGame>(creationInfo);
-        return StatusCode(200);
+        PlacementGame game = _mapper.Map<PlacementGame>(creationInfo);
+
+        var gameData = JsonDocument.Parse(JsonSerializer.Serialize(game));
+        return StatusCode(200, gameData);
     }
 
 

@@ -1,7 +1,13 @@
 namespace AdminService;
 
+using System.Data;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net.Http.Headers;
+using System.Reflection;
 using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
@@ -9,14 +15,14 @@ using MongoDB.Driver;
 
 [Route("/")]
 [ApiController]
-public class AdminHTTPController : ControllerBase
+public class adminHTTPController : ControllerBase
 {
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _config;
     private readonly MongoDBCRUDController _mongoCRUDController;
 
 
-    public AdminHTTPController(IConfiguration config, MongoDBCRUDController mongoCRUDCOntroller)
+    public adminHTTPController(IConfiguration config, MongoDBCRUDController mongoCRUDCOntroller)
     {
         _config = config;
         _httpClient = new HttpClient();
@@ -29,11 +35,16 @@ public class AdminHTTPController : ControllerBase
 /// <param name="newEventData">DTO representing the required data for creating a new event</param>
 /// <returns>Status Code 200 + new event's Guid || Status Code 500 + error message </returns>
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "admin")]
     [Route("/create-event")]
     public async Task<IActionResult> CreateEvent([FromBody] NewEventDTO newEventData)
     {
-        var adminId = User.FindFirstValue(JwtRegisteredClaimNames.Sub);
+foreach (var claim in User.Claims)
+{
+    Console.WriteLine($"CLAIM: {claim.Type} = {claim.Value}");
+}
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) return StatusCode(400);
         Guid eventId = Guid.NewGuid();
         var doc = new BsonDocument()
         {
@@ -66,7 +77,7 @@ public class AdminHTTPController : ControllerBase
 /// <param name="gameType">Name of the given Game Type</param>
 /// <returns>Status Code 200 + create-game endpoint schema || Status Code 400 + error code  || Status Code 5xx + error code</returns>
     [HttpGet]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "admin")]
     [Route("/create-game/{gameType}")]
     public async Task<IActionResult> GetCreateGameInfo(string gameType)
     {
@@ -118,11 +129,68 @@ public class AdminHTTPController : ControllerBase
     /// <param name="gameType">The type of the Game to be created</param>
     /// <param name="eventId">The event to add the game to</param>
     /// <returns></returns>
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "admin")]
     [HttpPost]
     [Route("/create-game/{gameType}/{eventId}")]
     public async Task<IActionResult> CreateGame(string gameType, string eventId)
     {
+        try
+        {
+
+            if (_mongoCRUDController.GetEventAsBson(eventId) == null) return StatusCode(404, "Event Not Found");
+
+            var urlResponse = await _httpClient.GetAsync($"http://registryservice:5000/registered/{gameType}/url");
+            urlResponse.EnsureSuccessStatusCode();
+
+            var url = await urlResponse.Content.ReadAsStringAsync();
+            url = url?.Trim();
+
+            var basePath = new Uri(url!);
+            var fullPath = new Uri(basePath, "/create-game");
+
+            var body = new StreamContent(Request.Body);
+
+            if (!string.IsNullOrEmpty(Request.ContentType)) body.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+
+            var gameDataResponse = await _httpClient.PostAsync(fullPath, body);
+            gameDataResponse.EnsureSuccessStatusCode();
+            var gameData = await gameDataResponse.Content.ReadAsStringAsync();
+
+            var gameDataBson = BsonDocument.Parse(gameData);
+            
+            
+            var gameId = Guid.NewGuid().ToString();
+            var doc = new BsonDocument()
+            {
+                {"game_id", gameId},
+                {"game_type", gameType},
+                {"game_data", gameDataBson }
+            };
+
+            _mongoCRUDController.CreateGame(doc, eventId, gameId, gameType);
+            
+            
+
+        }
+        catch (HttpRequestException e)
+        {
+            Console.WriteLine(e);
+            int statusCode = (int)e.StatusCode!;
+            if (statusCode >= 500)
+            {
+                return StatusCode(502, "Upstream Service Error");
+            }
+            else
+            {
+                Console.WriteLine(e + "\n" + statusCode);
+                return StatusCode(statusCode);
+            }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500);
+        }
 
         return StatusCode(200);
     }
@@ -131,6 +199,7 @@ public class AdminHTTPController : ControllerBase
     /// Gets a list of all available game types from the registration service
     /// </summary>
     /// <returns>Status Code 200 + list of game types</returns>
+    [Authorize(Roles = "admin")]
     [HttpGet]
     [Route("/games")]
     public async Task<IActionResult> GetRegisteredGames()
@@ -162,7 +231,13 @@ public class AdminHTTPController : ControllerBase
         }
     }
 
-
+    [HttpGet]
+    [Route("/games/{eventId}")]
+    public async Task<IActionResult> GetGameForEvent(string eventId)
+    {
+        var games = _mongoCRUDController.GetGamesForEventAsJson(eventId);
+        return StatusCode(200, games);
+    }
 
     [HttpGet]
     [Route("/test")]

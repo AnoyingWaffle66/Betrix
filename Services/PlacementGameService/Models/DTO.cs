@@ -14,7 +14,7 @@ public abstract class DTO
 
         if (!typeof(DTO).IsAssignableFrom(classType)) throw new ArgumentException($"{classType} Must Inharet DTO");
 
-        List<ClassFields> fields = new List<ClassFields>();
+        var dict = new Dictionary<string, object>();
 
         foreach (var val in classType.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
@@ -23,12 +23,16 @@ public abstract class DTO
             var type = GetJsonType(val);
             var required = val.GetCustomAttribute<RequiredAttribute>() == null ? false : true;
 
-            fields.Add(new ClassFields(name!, type, required));
+            dict[name!] = new
+            {
+                type,
+                required
+            };
 
 
         }
 
-        return JsonSerializer.Serialize(fields);
+        return JsonSerializer.Serialize(dict);
     }
 
 

@@ -9,7 +9,7 @@ public class User
 
     [Key]
     [Column("userId")]
-    public int UserId { get; set; }
+    public string UserId { get; set; } = Guid.NewGuid().ToString();
     
     [Required]
     [Column("firstName")]

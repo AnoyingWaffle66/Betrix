@@ -27,6 +27,7 @@ builder.Services.AddHealthChecks();
 builder.Services.AddHostedService<RegistryController>();
 
 // JWT Auth
+/*
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -43,10 +44,11 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ClockSkew = TimeSpan.FromSeconds(30),
-        ValidateIssuerSigningKey = true
+        ValidateIssuerSigningKey = true,
     };
 });
 builder.Services.AddAuthorization();
+*/
 
 
 var app = builder.Build();

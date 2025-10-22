@@ -25,7 +25,7 @@ public class CreateDTO : DTO, IValidatableObject
     {
         get
         {
-            return PlacmentMultipliers.ToDictionary(
+            return (PlacmentMultipliers ?? new Dictionary<int, double>()).ToDictionary(
                 pair => pair.Key.ToString(),
                 pair => pair.Value
                 );
@@ -63,6 +63,9 @@ public class CreateDTO : DTO, IValidatableObject
         {
             if (!PlacmentMultipliers.ContainsKey(i)) yield return new ValidationResult("Placment Multipliers Not Contiguous");
         }
+
+        if (MinOptions <= 0) yield return new ValidationResult("Min Options Must be at least two");
+        if (MinOptions > MaxOptions) yield return new ValidationResult("Min Options Must be less than or equal to Max Options");
     }
 
     public CreateDTO() { }
