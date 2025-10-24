@@ -13,6 +13,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.4" />
     
     <PackageReference Include="mongodb.driver" Version="3.5.0" />
+    
+    <PackageReference Include="NRedisStack" Version="1.1.1" />
   </ItemGroup>
 
 </Project>

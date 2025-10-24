@@ -29,7 +29,7 @@ builder.Services.AddAutoMapper(typeof(Program));
 builder.Services.AddHealthChecks();
 
 builder.Services.AddSingleton<MongoDBCRUDController>();
-
+builder.Services.AddSingleton<RedisCRUDController>();
 
 // JWT Auth
 builder.Services.AddAuthentication(options =>

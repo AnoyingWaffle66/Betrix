@@ -51,7 +51,8 @@ public abstract class DTO
 
         if ((propType.IsArray || typeof(System.Collections.IEnumerable).IsAssignableFrom(propType)) && propType != typeof(string))
         {
-            return "array";
+            var type = GetNameFromType(propType.GetGenericArguments()[0]);
+            return $"array ({type})";
         }
 
         return "object";

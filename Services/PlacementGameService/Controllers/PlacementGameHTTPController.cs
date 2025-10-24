@@ -37,6 +37,13 @@ public class PlacementGameHTTPController : ControllerBase
         return StatusCode(200, gameData);
     }
 
+    [HttpGet]
+    [Route("/open-bets")]
+    public async Task<IActionResult> GetOpenBetSchema()
+    {
+        return StatusCode(200, DTO.GetJson(typeof(OpenBetsDTO)).ToString());
+    }
+
 
     [HttpGet]
     public async Task<IActionResult> test()
