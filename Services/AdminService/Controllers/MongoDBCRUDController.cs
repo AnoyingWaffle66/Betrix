@@ -46,6 +46,18 @@ public class MongoDBCRUDController
         }
         return success;
     }
+    
+    public bool IsEventOpen(string eventId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
+        var projection = Builders<BsonDocument>.Projection.Include("open").Exclude("_id");
+        var result = _events.Find(filter).Project(projection).FirstOrDefault();
+        if (result != null && result.Contains("open"))
+        {
+            return result["open"].AsBoolean;
+        }
+        return false;
+    }
 
     public List<BsonDocument> GetEventsAsBson()
     {
@@ -85,7 +97,6 @@ public class MongoDBCRUDController
             {
                 {"game_id", gameId},
                 {"game_type", gameType},
-                {"betting_open", false},
                 {"game_data", gameData}
             };
 
@@ -97,10 +108,9 @@ public class MongoDBCRUDController
         try
         {
             if (_events.Find(filter).FirstOrDefault() == null) return DatabaseCRUDStatus.NOTFOUND;
-
-            _games.InsertOne(doc);
             var status = _events.UpdateOne(filter, update);
-            Console.WriteLine($"Matched: {status.MatchedCount}, Modified: {status.ModifiedCount}");
+            if (status.MatchedCount == 0 && status.ModifiedCount == 0) return DatabaseCRUDStatus.FAILURE;
+            _games.InsertOne(doc);
             return DatabaseCRUDStatus.SUCCESS;
 
         }
@@ -133,13 +143,41 @@ public class MongoDBCRUDController
         return jsonList;
     }
 
+    public JsonDocument GetGameDataById(string gameId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("game_id", gameId);
+        var projection = Builders<BsonDocument>.Projection.Include("game_data.$");
+        var data = _games.Find(filter).Project(projection).FirstOrDefault();
+
+        if (data != null && data.Contains("game_data"))
+        {
+            var gameData = data.GetValue("game_data");
+            if (gameData.IsBsonDocument)
+            {
+                return JsonDocument.Parse(gameData.AsBsonDocument.ToJson());
+
+            }
+            return JsonDocument.Parse(gameData.ToJson());
+        }
+        return null!;
+
+    }
+
     public string GetGameTypeFromEventAndGameIDs(string eventId, string gameId)
     {
         var filterBuilder = Builders<BsonDocument>.Filter;
-        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("game_id", gameId));
+        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("games.game_id", gameId));
 
-        var projection = Builders<BsonDocument>.Projection.Include("game_type");
-        return _events.Find(filter).Project(projection).ToString()!;
+        var projection = Builders<BsonDocument>.Projection.Include("games.$");
+        var data = _events.Find(filter).Project(projection).FirstOrDefault()!;
+
+        if (data == null) return null!;
+
+        var gamesArray = data["games"].AsBsonArray;
+        if (gamesArray.Count() == 0) return null!;
+
+        return gamesArray[0].AsBsonDocument.GetValue("game_type").AsString;
+
     }
 
 

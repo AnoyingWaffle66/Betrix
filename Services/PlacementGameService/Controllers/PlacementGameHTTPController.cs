@@ -3,6 +3,7 @@ namespace PlacementGameService;
 using Microsoft.AspNetCore.Mvc;
 using AutoMapper;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 [Route("/")]
 [ApiController]
@@ -24,12 +25,12 @@ public class PlacementGameHTTPController : ControllerBase
     [Route("/create-game")]
     public async Task<IActionResult> GetCreateGameScehma()
     {
-        return StatusCode(200, DTO.GetJson(typeof(CreateDTO)).ToString());
+        return StatusCode(200, DTO.GetJson(typeof(PlacementGameDTO)).ToString());
     }
 
     [HttpPost]
     [Route("/create-game")]
-    public async Task<IActionResult> CreateGame([FromBody] CreateDTO creationInfo)
+    public async Task<IActionResult> CreateGame([FromBody] PlacementGameDTO creationInfo)
     {
         PlacementGame game = _mapper.Map<PlacementGame>(creationInfo);
 
@@ -44,6 +45,26 @@ public class PlacementGameHTTPController : ControllerBase
         return StatusCode(200, DTO.GetJson(typeof(OpenBetsDTO)).ToString());
     }
 
+    [HttpPost]
+    [Route("/open-bets")]
+    public async Task<IActionResult> OpenBets([FromBody] OpenBetsDTO openData)
+    {
+        //var body = await new StreamReader(Request.Body).ReadToEndAsync();
+        Console.WriteLine(openData);
+
+        var currentGame = _mapper.Map<PlacementGame>(openData.GameData);
+        if (openData.Options.Count() < currentGame.MinOptions || openData.Options.Count() > currentGame.MaxOptions) return StatusCode(400, "Invalid Options Count");
+
+        var options = new JsonArray();
+
+        openData.Options.ToList().ForEach(option => options.Add(option));;
+
+        var returnData = new JsonObject {["options"] = options};
+        Console.WriteLine(returnData);
+
+        return StatusCode(200, returnData);
+        
+    }
 
     [HttpGet]
     public async Task<IActionResult> test()

@@ -3,6 +3,9 @@ namespace AdminService;
 using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
@@ -14,20 +17,21 @@ public class adminHTTPController : ControllerBase
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _config;
     private readonly MongoDBCRUDController _mongoCRUDController;
+    private readonly RedisCRUDController _redisCRUDController;
 
-
-    public adminHTTPController(IConfiguration config, MongoDBCRUDController mongoCRUDCOntroller)
+    public adminHTTPController(IConfiguration config, MongoDBCRUDController mongoCRUDCOntroller, RedisCRUDController redisCRUDController)
     {
         _config = config;
         _httpClient = new HttpClient();
         _mongoCRUDController = mongoCRUDCOntroller;
+        _redisCRUDController = redisCRUDController;
     }
 
     /// <summary>
     /// Creates a new Event for the admin who created the event
     /// </summary>
     /// <param name="newEventData">DTO representing the required data for creating a new event</param>
-    /// <returns>Status Code 200 + new event's Guid || Status Code 500 + error message </returns>
+    /// <returns>Status Code and message accurate the outcome of the request</returns>
     [HttpPost]
     [Authorize(Roles = "admin")]
     [Route("/create-event")]
@@ -43,6 +47,7 @@ public class adminHTTPController : ControllerBase
             {"description", newEventData.EventDescription},
             {"admins", new BsonArray{ adminId} },
             {"games", new BsonArray{ } },
+            {"open", false}
         };
 
         return _mongoCRUDController.CreateEvent(doc) ? StatusCode(201, new { newEventID = eventId }) : StatusCode(500, new { error = "Error Inserting New Documetn into Database" });
@@ -52,7 +57,7 @@ public class adminHTTPController : ControllerBase
     /// <summary>
     /// Gets a list of all events in the system
     /// </summary>
-    /// <returns>Status Code 200 + Json Document List of all event in the system</returns>
+    /// <returns>Status Code and message accurate the outcome of the request</returns>
     [HttpGet]
     [Route("/events")]
     public async Task<IActionResult> GetEvents()
@@ -65,7 +70,7 @@ public class adminHTTPController : ControllerBase
     /// Gets the create-game endpoint schema for a game of the specified type
     /// </summary>
     /// <param name="gameType">Name of the given Game Type</param>
-    /// <returns>Status Code 200 + create-game endpoint schema || Status Code 400 + error code  || Status Code 5xx + error code</returns>
+    /// <returns>Status Code 200 + Json Document List of all event in the system</returns>
     [HttpGet]
     [Authorize(Roles = "admin")]
     [Route("/create-game/{gameType}")]
@@ -79,16 +84,17 @@ public class adminHTTPController : ControllerBase
     /// </summary>
     /// <param name="gameType">The type of the Game to be created</param>
     /// <param name="eventId">The event to add the game to</param>
-    /// <returns></returns>
+    /// <returns>Status Code and message accurate the outcome of the request</returns>
     [Authorize(Roles = "admin")]
     [HttpPost]
-    [Route("/create-game/{gameType}/{eventId}")]
-    public async Task<IActionResult> CreateGame(string gameType, string eventId)
+    [Route("/create-game/{eventId}/gameType")]
+    public async Task<IActionResult> CreateGame(string eventId, string gameType)
     {
         try
         {
 
             if (_mongoCRUDController.GetEventAsBson(eventId) == null) return StatusCode(404, "Event Not Found");
+            if (!_mongoCRUDController.IsEventOpen(eventId)) return StatusCode(409, "Event Closed");
 
             var fullPath = await GetURL(gameType, "/create-game");
             var body = new StreamContent(Request.Body);
@@ -135,7 +141,11 @@ public class adminHTTPController : ControllerBase
 
     }
 
-
+/// <summary>
+/// Gets the Open Bets endpoint schema for a given game type
+/// </summary>
+/// <param name="gameType">Type of the game to get the schema for</param>
+/// <returns>Json schema for the game's Open Bets schema</returns>
     [HttpGet]
     [Route("/open-bets/{gameType}")]
     public async Task<IActionResult> GetOpenBetsSchema(string gameType)
@@ -143,29 +153,96 @@ public class adminHTTPController : ControllerBase
         return await GetPostSchema(gameType, "/open-bets");
     }
 
+    /// <summary>
+    /// Opens a betting period for a specific game on a specific event
+    /// </summary>
+    /// <param name="eventId">Guid ID for the event the game is part of</param>
+    /// <param name="gameId">Id for the specific game instance to start</param>
+    /// <returns>Status Code and message accurate the outcome of the request</returns>
     [Authorize(Roles = "admin")]
     [HttpPost]
-    [Route("/open-bets/{gameId}/{eventId}")]
-    public async Task<IActionResult> OpenBets(string gameId, string eventId)
+    [Route("/open-bets/{eventId}/{gameId}")]
+    public async Task<IActionResult> OpenBets(string eventId, string gameId)
     {
-        var gameType = _mongoCRUDController.GetGameTypeFromEventAndGameIDs(eventId, gameId);
-        if (gameType == null) return StatusCode(404, "Event or Game not found");
+        try
+        {
+            var gameType = _mongoCRUDController.GetGameTypeFromEventAndGameIDs(eventId, gameId);
+            if (gameType == null) return StatusCode(404, "Event or Game not found");
 
-        var fullPath = await GetURL(gameType, "/open-bets");
-        if (fullPath == null) return StatusCode(404, "Game Type Not Found");
+            var gameInstancData = _mongoCRUDController.GetGameDataById(gameId);
 
-        var body = new StreamContent(Request.Body);
+            var fullPath = await GetURL(gameType, "/open-bets");
+            if (fullPath == null) return StatusCode(404, "Game Type Not Found");
 
-        if (!string.IsNullOrEmpty(Request.ContentType)) body.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+            if (_redisCRUDController.DoesExist(gameId))
+            {
+                if (_redisCRUDController.IsOpen(gameId))
+                {
+                    return StatusCode(409, "Game Already Open To Bets");
+                }
+                else
+                {
+                    return _redisCRUDController.OpenBets(gameId) ? StatusCode(200) : StatusCode(500);
+                }
 
-        var gameDataResponse = await _httpClient.PostAsync(fullPath, body);
-        gameDataResponse.EnsureSuccessStatusCode();
-        var gameData = await gameDataResponse.Content.ReadAsStringAsync();
 
-        var gameDataBson = BsonDocument.Parse(gameData);
-        return null!;
+            }
+
+            var reqBody = new StreamContent(Request.Body);
+
+            if (!string.IsNullOrEmpty(Request.ContentType)) reqBody.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+            var reqBodyJson = await new StreamReader(reqBody.ReadAsStream()).ReadToEndAsync();
+
+            var body = ParseBodyAndAppend(reqBodyJson, "gameData", gameInstancData.RootElement.GetRawText());
+
+            var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
+
+            var gameDataResponse = await _httpClient.PostAsync(fullPath, bodyContext);
+            gameDataResponse.EnsureSuccessStatusCode();
+            var content = await gameDataResponse.Content.ReadAsStringAsync();
+            var gameData = JsonNode.Parse(content)!.AsObject();
+
+            Console.WriteLine(gameData);
+
+            return _redisCRUDController.CreateBetsData(gameId, gameData) ? StatusCode(200) : StatusCode(500);
+
+        }
+        catch (HttpRequestException e)
+        {
+            Console.WriteLine(e);
+            int statusCode = (int)e.StatusCode!;
+            if (statusCode >= 500)
+            {
+                return StatusCode(502, "Upstream Service Error");
+            }
+            else
+            {
+                Console.WriteLine(e + "\n" + statusCode);
+                return StatusCode(statusCode);
+            }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500);
+        }
 
     }
+
+    /// <summary>
+    /// Closes the Betting period for a given game
+    /// </summary>
+    /// <param name="gameId">Id of the game to close</param>
+    /// <returns>Status Code and message accurate the outcome of the request</returns>
+    [Authorize(Roles = "admin")]
+    [HttpPatch]
+    [Route("/close-bets/{gameId}")]
+    public async Task<IActionResult> CloseBets(string gameId)
+    {
+        if (!_redisCRUDController.DoesExist(gameId)) return StatusCode(404, "No Open Bets Data Exists For Given Game");
+        return _redisCRUDController.CloseBets(gameId) ? StatusCode(200) : StatusCode(500);
+    }
+    
 
     /// <summary>
     /// Gets a list of all available game types from the registration service
@@ -207,7 +284,7 @@ public class adminHTTPController : ControllerBase
     /// Gets all Game IDs for a given event
     /// </summary>
     /// <param name="eventId"></param>
-    /// <returns></returns>
+    /// <returns>Status Code and message accurate the outcome of the request</returns>
     [HttpGet]
     [Route("/games/{eventId}")]
     public async Task<IActionResult> GetGameForEvent(string eventId)
@@ -215,12 +292,13 @@ public class adminHTTPController : ControllerBase
         var games = _mongoCRUDController.GetGamesForEventAsJson(eventId);
         return StatusCode(200, games);
     }
+
     /// <summary>
     /// Gets the Schema for the POST body schema for the given endpoint
     /// </summary>
     /// <param name="gameType">The Game to be requested</param>
     /// <param name="path">The Specific Endpont to get the schema for</param>
-    /// <returns>Full HTTP Status Code Response that represents either the given error or the schema for the requested endpoint</returns>
+    /// <returns>Status Code and message accurate the outcome of the request</returns>
     private async Task<IActionResult> GetPostSchema(string gameType, string endpoint)
     {
         try
@@ -256,6 +334,7 @@ public class adminHTTPController : ControllerBase
     {
         try
         {
+            Console.WriteLine(gameType);
             var urlResponse = await _httpClient.GetAsync($"http://registryservice:5000/registered/{gameType}/url");
             urlResponse.EnsureSuccessStatusCode();
             var url = await urlResponse.Content.ReadAsStringAsync();
@@ -274,6 +353,25 @@ public class adminHTTPController : ControllerBase
             return null!;
         }
 
+    }
+    
+    private JsonObject ParseBodyAndAppend(string originalBody, string newKey, JsonDocument newData)
+    {
+        return ParseBodyAndAppend(originalBody, newKey, newData.RootElement.GetRawText());
+    }
+    
+    private JsonObject ParseBodyAndAppend(string originalBody, string newKey, string newData)
+    {
+        try
+        {
+            var newBody = JsonNode.Parse(originalBody)?.AsObject() ?? new JsonObject();
+            newBody[newKey] = JsonNode.Parse(newData);
+            return newBody;
+        }
+        catch
+        {
+            return new JsonObject();
+        }
     }
 
 }
