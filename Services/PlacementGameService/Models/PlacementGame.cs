@@ -15,4 +15,6 @@ public class PlacementGame
 
     public required ICollection<string> CurrentOptions { get; set; } = new List<string>();
     
+    public PlacementGame(){}
+    
 }

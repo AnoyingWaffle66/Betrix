@@ -6,7 +6,7 @@ public class UseMapper : Profile
 {
     public UseMapper()
     {
-        CreateMap<CreateDTO, PlacementGame>();
+        CreateMap<PlacementGameDTO, PlacementGame>();
     }
 
 }

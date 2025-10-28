@@ -18,7 +18,7 @@ public abstract class DTO
 
         foreach (var val in classType.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
-            if (val.GetCustomAttribute<JsonIgnoreAttribute>() != null) continue;
+            if (val.GetCustomAttribute<SchemaIgnoreAttribute>() != null || val.GetCustomAttribute<JsonIgnoreAttribute>() != null) continue;
             var name = val.GetCustomAttribute<JsonPropertyNameAttribute>() != null ? val.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name : val.Name;
             var type = GetJsonType(val);
             var required = val.GetCustomAttribute<RequiredAttribute>() == null ? false : true;

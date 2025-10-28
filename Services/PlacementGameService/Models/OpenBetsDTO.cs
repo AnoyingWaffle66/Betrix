@@ -4,10 +4,13 @@ namespace PlacementGameService;
 
 public class OpenBetsDTO : DTO
 {
-    [JsonIgnore]
-    public required PlacementGame Game { get; set; }
+    [SchemaIgnore]
+    public required PlacementGameDTO GameData { get; set; }
     
-    public required List<string> Options { get; set; }
+    public required ICollection<string> Options { get; set; }
+    
+    [SchemaIgnore]
+    public ICollection<string> CurrentOptions { get; set; } = new List<string>();
 
     public OpenBetsDTO(){}
 }

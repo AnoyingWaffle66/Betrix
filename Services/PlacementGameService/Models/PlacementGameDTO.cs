@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 #nullable enable
-public class CreateDTO : DTO, IValidatableObject
+public class PlacementGameDTO : DTO, IValidatableObject
 {
     [Required]
     public required int MinOptions { get; set; }
@@ -16,6 +16,7 @@ public class CreateDTO : DTO, IValidatableObject
     
     [Required]
     [JsonIgnore]
+    [SchemaIgnore]
     public required Dictionary<int, double> PlacmentMultipliers { get; set; }
 
     [Required]
@@ -68,5 +69,5 @@ public class CreateDTO : DTO, IValidatableObject
         if (MinOptions > MaxOptions) yield return new ValidationResult("Min Options Must be less than or equal to Max Options");
     }
 
-    public CreateDTO() { }
+    public PlacementGameDTO() { }
 }
