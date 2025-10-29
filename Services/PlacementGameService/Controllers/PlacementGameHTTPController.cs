@@ -49,7 +49,6 @@ public class PlacementGameHTTPController : ControllerBase
     [Route("/open-bets")]
     public async Task<IActionResult> OpenBets([FromBody] OpenBetsDTO openData)
     {
-        //var body = await new StreamReader(Request.Body).ReadToEndAsync();
         Console.WriteLine(openData);
 
         var currentGame = _mapper.Map<PlacementGame>(openData.GameData);
@@ -57,12 +56,48 @@ public class PlacementGameHTTPController : ControllerBase
 
         var options = new JsonArray();
 
-        openData.Options.ToList().ForEach(option => options.Add(option));;
+        openData.Options.ToList().ForEach(option => options.Add(option)); ;
 
-        var returnData = new JsonObject {["options"] = options};
+        var returnData = new JsonObject { ["options"] = options };
         Console.WriteLine(returnData);
 
         return StatusCode(200, returnData);
+
+    }
+
+    [HttpGet]
+    [Route("/verify-payout")]
+    public async Task<IActionResult> GetPayoutSchema()
+    {
+        return StatusCode(200, DTO.GetJson(typeof(PayoutDTO)));
+    }
+
+    [HttpPost]
+    [Route("/verify-payout")]
+    public async Task<IActionResult> VerifyPayout([FromBody] PayoutDTO payoutData)
+    {
+        for (int i = 1; i <= payoutData.Placements.Count; i++)
+        {
+            if (!payoutData.Placements.ContainsValue(i)) return StatusCode(400, "Keys Must be sequential starting from one");
+        }
+        return StatusCode(200);
+    }
+
+    [HttpPost]
+    [Route("/payout")]
+    public async Task<IActionResult> Payout([FromBody] PayoutCalcDTO payoutData)
+    {
+        Dictionary<string, int> placements = JsonSerializer.Deserialize<Dictionary<string, int>>(payoutData.GameResults.GetProperty("placements").GetRawText())!;
+        Dictionary<string, double> winners = new Dictionary<string, double>();
+        foreach (Bet bet in payoutData.Bets)
+        {
+            if (placements.ContainsKey(bet.Option))
+            {
+                winners.Add(bet.UserId, bet.Amount * payoutData.GameData.PlacmentMultipliers[placements[bet.Option]]);
+            }
+        }
+
+        return StatusCode(200, winners);
         
     }
 

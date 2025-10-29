@@ -9,6 +9,8 @@ using System.Text.Json.Serialization;
 public abstract class DTO
 {
 
+    internal DTO() { }
+    
     public static string GetJson(Type classType)
     {
 

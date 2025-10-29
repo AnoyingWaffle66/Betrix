@@ -2,13 +2,18 @@ namespace AdminService;
 
 using System.Diagnostics;
 using System.Net.Http.Headers;
+using System.Runtime.InteropServices;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.OpenApi.Expressions;
 using MongoDB.Bson;
+
+//TODO Migrate all Gets to one endpoint
+//TODO Fix Error Handling for upstream errors
 
 [Route("/")]
 [ApiController]
@@ -173,9 +178,6 @@ public class adminHTTPController : ControllerBase
 
             var gameInstancData = _mongoCRUDController.GetGameDataById(gameId);
 
-            var fullPath = await GetURL(gameType, "/open-bets");
-            if (fullPath == null) return StatusCode(404, "Game Type Not Found");
-
             if (_redisCRUDController.DoesExist(gameId))
             {
                 if (_redisCRUDController.IsOpen(gameId))
@@ -187,6 +189,9 @@ public class adminHTTPController : ControllerBase
                     return _redisCRUDController.OpenBets(gameId) ? StatusCode(200) : StatusCode(500);
                 }
             }
+
+            var fullPath = await GetURL(gameType, "/open-bets");
+            if (fullPath == null) return StatusCode(404, "Game Type Not Found");
 
             var reqBody = new StreamContent(Request.Body);
 
@@ -242,14 +247,83 @@ public class adminHTTPController : ControllerBase
     }
     
     [Authorize(Roles = "admin")]
-    [HttpPost]
-    [Route("/payout/{gameId}")]
-    public async Task<IActionResult> BeginPayout(string gameId)
+    [HttpGet]
+    [Route("/validate-payout/{gameType}")]
+    public async Task<IActionResult> GetValidatePayoutSchema(string gameType)
     {
-        var bets = _redisCRUDController.GetBets(gameId);
-        _messageProducer.SendPayoutData(bets);
-        Console.WriteLine(bets);
-        return StatusCode(200, bets);
+        return await GetPostSchema(gameType, "/validate-payout");
+    }
+
+
+    /// <summary>
+    /// Closes the bets for a given game and triggers payouts
+    /// </summary>
+    /// <param name="gameId">ID for the game to trigger payout for</param>
+    /// <returns></returns>
+    [Authorize(Roles = "admin")]
+    [HttpPost]
+    [Route("/validate-payout/{eventId}/{gameId}")]
+    public async Task<IActionResult> BeginPayout(string eventId, string gameId)
+    {
+        try
+        {
+
+            var gameType = _mongoCRUDController.GetGameTypeFromEventAndGameIDs(eventId, gameId);
+            if (gameType == null) return StatusCode(404, "Event or Game not found");
+            
+            var bets = _redisCRUDController.GetBets(gameId);
+            var betsData = _redisCRUDController.GetGameData(gameId);
+
+            var gameData = _mongoCRUDController.GetGameDataById(gameId);
+            var reqBody = new StreamContent(Request.Body);
+
+            if (!string.IsNullOrEmpty(Request.ContentType)) reqBody.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+            var reqBodyJson = await new StreamReader(reqBody.ReadAsStream()).ReadToEndAsync();
+
+            var validateData = ParseBodyAndAppend(reqBodyJson, "gameData", gameData);
+
+            var fullPath = await GetURL(gameType, "/verify-payout");
+            if (fullPath == null) return StatusCode(404, "Game Type Not Found");
+
+            var body = ParseBodyAndAppend(reqBodyJson, "gameData", gameData.RootElement.GetRawText());
+            Console.WriteLine(body.ToJsonString());
+
+            var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
+            
+            var gameDataResponse = await _httpClient.PostAsync(fullPath, bodyContext);
+            gameDataResponse.EnsureSuccessStatusCode();
+
+            var message = new JsonObject()
+            {
+                ["gameType"] = gameType,
+                ["bets"] = bets,
+                ["gameData"] = JsonNode.Parse(gameData.RootElement.GetRawText()),
+                ["gameBetsData"] = betsData,
+                ["gameResults"] = JsonNode.Parse(reqBodyJson)
+            };
+            return _messageProducer.SendPayoutData(message) ? StatusCode(202) : StatusCode(500);
+        }
+        catch (HttpRequestException e)
+        {
+            Console.WriteLine(e);
+            int statusCode = (int)e.StatusCode!;
+            if (statusCode >= 500)
+            {
+                return StatusCode(502, "Upstream Service Error");
+            }
+            else
+            {
+                Console.WriteLine(e + "\n" + statusCode);
+                return StatusCode(statusCode);
+            }
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return StatusCode(500);
+        }
+
+
     }
     
 

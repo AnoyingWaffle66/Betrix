@@ -11,6 +11,8 @@ WORKDIR /App
 COPY --from=build /App/out .
 COPY --from=build /App/Properties ./Properties
 
+EXPOSE 3000
+
 RUN apt-get update && apt-get install -y curl
 
 ENTRYPOINT ["dotnet", "AdminService.dll"]

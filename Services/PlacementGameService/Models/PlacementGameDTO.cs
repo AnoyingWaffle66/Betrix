@@ -17,28 +17,28 @@ public class PlacementGameDTO : DTO, IValidatableObject
     [Required]
     [JsonIgnore]
     [SchemaIgnore]
-    public required Dictionary<int, double> PlacmentMultipliers { get; set; }
+    public required Dictionary<int, double> PlacementMultipliers { get; set; }
 
     [Required]
-    [JsonPropertyName("PlacmentMultipliers")]
+    [JsonPropertyName("PlacementMultipliers")]
     [ExpectedKey(typeof(int))]
-    public Dictionary<string, double> PlacmentMultipliersJson
+    public Dictionary<string, double> PlacementMultipliersJson
     {
         get
         {
-            return (PlacmentMultipliers ?? new Dictionary<int, double>()).ToDictionary(
+            return (PlacementMultipliers ?? new Dictionary<int, double>()).ToDictionary(
                 pair => pair.Key.ToString(),
                 pair => pair.Value
                 );
         }
         set
         {
-            PlacmentMultipliers = new Dictionary<int, double>();
+            PlacementMultipliers = new Dictionary<int, double>();
             foreach (var val in value)
             {
                 try
                 {
-                    PlacmentMultipliers.Add(int.Parse(val.Key), val.Value);
+                    PlacementMultipliers.Add(int.Parse(val.Key), val.Value);
                 }
                 catch (FormatException)
                 {
@@ -56,13 +56,13 @@ public class PlacementGameDTO : DTO, IValidatableObject
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (PlacmentMultipliers.Count < 1 || PlacmentMultipliers.Count > MaxOptions) yield return new ValidationResult("Invalid number of Placment Multiplyer");
+        if (PlacementMultipliers.Count < 1 || PlacementMultipliers.Count > MaxOptions) yield return new ValidationResult("Invalid number of Placment Multiplyer");
 
-        if (!PlacmentMultipliers.ContainsKey(1)) yield return new ValidationResult("Placment Multiplyer Does Not Container First Place");
+        if (!PlacementMultipliers.ContainsKey(1)) yield return new ValidationResult("Placment Multiplyer Does Not Container First Place");
 
-        for (int i = 1; i <= PlacmentMultipliers.Count; i++)
+        for (int i = 1; i <= PlacementMultipliers.Count; i++)
         {
-            if (!PlacmentMultipliers.ContainsKey(i)) yield return new ValidationResult("Placment Multipliers Not Contiguous");
+            if (!PlacementMultipliers.ContainsKey(i)) yield return new ValidationResult("Placment Multipliers Not Contiguous");
         }
 
         if (MinOptions <= 0) yield return new ValidationResult("Min Options Must be at least two");

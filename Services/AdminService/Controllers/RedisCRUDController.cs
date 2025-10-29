@@ -69,11 +69,24 @@ public class RedisCRUDController
             return false;
         }
     }
-    
-    public JsonObject GetBets(string gameId)
+
+    public JsonArray GetBets(string gameId)
     {
-        var bets = _db.HashGet($"game:{gameId}", "bets");
-        return string.IsNullOrEmpty(bets)? new JsonObject() : JsonObject.Parse(bets!)!.AsObject();
+        var bets = _db.ListRange($"game:{gameId}:bets", 0, -1);
+
+        var betsString = bets
+            .Where(v => !v.IsNullOrEmpty)
+            .Select(v => v.ToString())
+            .ToArray();
+        string betsArray = "[" + string.Join(",", betsString) + "]";
+        return JsonArray.Parse(betsArray)!.AsArray();
+        //return string.IsNullOrEmpty(bets) ? new JsonObject() : JsonNode.Parse(bets!)!.AsObject();
+    }
+
+    public JsonObject GetGameData(string gameId)
+    {
+        var data = _db.HashGet($"game:{gameId}", "game-data");
+        return string.IsNullOrEmpty(data) ? new JsonObject() : JsonNode.Parse(data!)!.AsObject();
     }
 
     public bool IsOpen(string gameId)
@@ -81,7 +94,7 @@ public class RedisCRUDController
         var betsOpen = _db.HashGet($"game:{gameId}", "bets-open");
         return betsOpen.IsNull ? false : (bool)betsOpen;
     }
-    
+
     public bool DoesExist(string gameId)
     {
         return _db.KeyExists($"game:{gameId}");

@@ -6,26 +6,37 @@ using System.Text.Json.Serialization;
 using NetMQ;
 using NetMQ.Sockets;
 
-public class MessageProducer
+public class MessageProducer : IDisposable
 {
+    private readonly PushSocket _socket;
+    public MessageProducer()
+    {
+        _socket = new PushSocket();
+        _socket.Connect($"tcp://payoutservice:3000");
+
+    }
+
     public bool SendPayoutData(JsonObject payoutData)
     {
-        using (var requester = new PushSocket())
-        {
-            requester.Connect("tcp://payoutservice:3000");
 
-            string payload = JsonSerializer.Serialize(payoutData);
-            try
-            {
-                requester.SendFrame(payload);
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
+        string message = JsonSerializer.Serialize(payoutData);
+
+        try
+        {
+            _socket.SendFrame(message);
+            return true;
         }
-        
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return false;
+        }
+
     }
+    public void Dispose()
+    {
+        _socket?.Dispose();
+    }
+
 
 }
