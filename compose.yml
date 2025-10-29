@@ -72,6 +72,15 @@ services:
       timeout: 5s
       retries: 5
 
+  payout-service:
+    image: neubet/payout-service:latest
+    build:
+      context: ./Services/PayoutService/
+      dockerfile: Dockerfile
+    container_name: payoutservice
+    networks:
+      - neubet-network
+
   registry-service:
     image: neubet/registry-service:latest
     build:

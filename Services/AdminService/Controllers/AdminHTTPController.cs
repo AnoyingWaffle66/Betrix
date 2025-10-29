@@ -18,13 +18,15 @@ public class adminHTTPController : ControllerBase
     private readonly IConfiguration _config;
     private readonly MongoDBCRUDController _mongoCRUDController;
     private readonly RedisCRUDController _redisCRUDController;
+    private readonly MessageProducer _messageProducer;
 
-    public adminHTTPController(IConfiguration config, MongoDBCRUDController mongoCRUDCOntroller, RedisCRUDController redisCRUDController)
+    public adminHTTPController(IConfiguration config, MongoDBCRUDController mongoCRUDCOntroller, RedisCRUDController redisCRUDController, MessageProducer messageProducer)
     {
         _config = config;
         _httpClient = new HttpClient();
         _mongoCRUDController = mongoCRUDCOntroller;
         _redisCRUDController = redisCRUDController;
+        _messageProducer = messageProducer;
     }
 
     /// <summary>
@@ -184,8 +186,6 @@ public class adminHTTPController : ControllerBase
                 {
                     return _redisCRUDController.OpenBets(gameId) ? StatusCode(200) : StatusCode(500);
                 }
-
-
             }
 
             var reqBody = new StreamContent(Request.Body);
@@ -201,8 +201,6 @@ public class adminHTTPController : ControllerBase
             gameDataResponse.EnsureSuccessStatusCode();
             var content = await gameDataResponse.Content.ReadAsStringAsync();
             var gameData = JsonNode.Parse(content)!.AsObject();
-
-            Console.WriteLine(gameData);
 
             return _redisCRUDController.CreateBetsData(gameId, gameData) ? StatusCode(200) : StatusCode(500);
 
@@ -241,6 +239,17 @@ public class adminHTTPController : ControllerBase
     {
         if (!_redisCRUDController.DoesExist(gameId)) return StatusCode(404, "No Open Bets Data Exists For Given Game");
         return _redisCRUDController.CloseBets(gameId) ? StatusCode(200) : StatusCode(500);
+    }
+    
+    [Authorize(Roles = "admin")]
+    [HttpPost]
+    [Route("/payout/{gameId}")]
+    public async Task<IActionResult> BeginPayout(string gameId)
+    {
+        var bets = _redisCRUDController.GetBets(gameId);
+        _messageProducer.SendPayoutData(bets);
+        Console.WriteLine(bets);
+        return StatusCode(200, bets);
     }
     
 

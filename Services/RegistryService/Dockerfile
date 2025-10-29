@@ -10,4 +10,4 @@ RUN apk add curl
 COPY . .
 
 # Define the command to run your application
-CMD [ "node", "index.js" ]
+CMD [ "node", "server.js" ]

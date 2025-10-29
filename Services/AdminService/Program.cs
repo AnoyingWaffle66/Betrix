@@ -30,6 +30,7 @@ builder.Services.AddHealthChecks();
 
 builder.Services.AddSingleton<MongoDBCRUDController>();
 builder.Services.AddSingleton<RedisCRUDController>();
+builder.Services.AddSingleton<MessageProducer>();
 
 // JWT Auth
 builder.Services.AddAuthentication(options =>

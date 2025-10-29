@@ -3,6 +3,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.VisualBasic;
+using MongoDB.Bson;
 using NRedisStack;
 using NRedisStack.RedisStackCommands;
 using StackExchange.Redis;
@@ -55,7 +56,7 @@ public class RedisCRUDController
             return false;
         }
     }
-    
+
     public bool CloseBets(string gameId)
     {
         try
@@ -67,6 +68,12 @@ public class RedisCRUDController
         {
             return false;
         }
+    }
+    
+    public JsonObject GetBets(string gameId)
+    {
+        var bets = _db.HashGet($"game:{gameId}", "bets");
+        return string.IsNullOrEmpty(bets)? new JsonObject() : JsonObject.Parse(bets!)!.AsObject();
     }
 
     public bool IsOpen(string gameId)
