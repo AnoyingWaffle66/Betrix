@@ -1,5 +1,32 @@
+const env = process.env;
+
+const express = require('express')
+const app = express()
+app.get("/health", (req, res) => {
+    res.status(200).send("healthy");
+})
+
+app.listen(5000, function (err){
+    if (err) console.log(err);
+    console.log(`Heath check on port 5000`);
+})
+
 const zmq = require("zeromq");
 const PORT = process.env.PORT || 3000
+
+const redis = require('redis');
+
+const client = redis.createClient({
+    password: env.REDIS_PASSWORD,
+    socket: {
+        host: "redis",
+        port: env.REDIS_PORT
+    }
+});
+
+client.on('error', err => console.log("Redis Error", err));
+
+
 
 async function run() {
     const sock = new zmq.Pull();
@@ -38,6 +65,10 @@ async function payout(msg) {
     } else {
         console.log(response.status + "\n" + JSON.stringify(await response.text()))
     }
+}
+
+async function clearRedis(){
+    
 }
 
 async function getPayoutUrl(gameType) {

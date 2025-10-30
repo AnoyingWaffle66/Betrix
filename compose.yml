@@ -38,6 +38,8 @@ services:
         condition: service_healthy
       registry-service:
         condition: service_healthy
+      payout-service:
+        condition: service_healthy
     networks:
       - neubet-network
     healthcheck:
@@ -51,12 +53,12 @@ services:
     build:
       context: ./Services/PlacementGameService/
       dockerfile: Dockerfile
-    container_name: placmentgameservice
+    container_name: placementgameservice
     env_file:
       - ./Services/PlacementGameService/.env
     environment:
       SERVICE_NAME: PlacementGame
-      SERVICE_URL: http://placmentgameservice:8080/
+      SERVICE_URL: http://placementgameservice:8080/
     ports:
       - 3002:8080
     depends_on:
@@ -80,6 +82,13 @@ services:
     container_name: payoutservice
     networks:
       - neubet-network
+    healthcheck:
+      test: ["CMD", "curl",  "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
 
   registry-service:
     image: neubet/registry-service:latest

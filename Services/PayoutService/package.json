@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "express": "^5.1.0",
+    "mysql": "^2.18.1",
+    "redis": "^5.9.0",
     "zeromq": "^6.5.0"
   }
 }

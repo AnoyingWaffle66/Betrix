@@ -9,8 +9,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Diagnostics;
 using Microsoft.OpenApi.Expressions;
 using MongoDB.Bson;
+using StackExchange.Redis;
 
 //TODO Migrate all Gets to one endpoint
 //TODO Fix Error Handling for upstream errors
@@ -54,11 +56,20 @@ public class adminHTTPController : ControllerBase
             {"description", newEventData.EventDescription},
             {"admins", new BsonArray{ adminId} },
             {"games", new BsonArray{ } },
-            {"open", false}
+            {"open", true}
         };
 
         return _mongoCRUDController.CreateEvent(doc) ? StatusCode(201, new { newEventID = eventId }) : StatusCode(500, new { error = "Error Inserting New Documetn into Database" });
-
+    }
+    
+    [HttpPost]
+    [Authorize(Roles = ("admin"))]
+    [Route("/close-event/{eventId}")]
+    public async Task<IActionResult> CloseEvent(string eventId)
+    {
+        if (_mongoCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
+        if (_mongoCRUDController.IsEventOpen(eventId)) return StatusCode(409, "Event already Closed");
+        return _mongoCRUDController.CloseEvent(eventId) ? StatusCode(200) : StatusCode(500);
     }
 
     /// <summary>
@@ -94,7 +105,7 @@ public class adminHTTPController : ControllerBase
     /// <returns>Status Code and message accurate the outcome of the request</returns>
     [Authorize(Roles = "admin")]
     [HttpPost]
-    [Route("/create-game/{eventId}/gameType")]
+    [Route("/create-game/{eventId}/{gameType}")]
     public async Task<IActionResult> CreateGame(string eventId, string gameType)
     {
         try
@@ -104,6 +115,7 @@ public class adminHTTPController : ControllerBase
             if (!_mongoCRUDController.IsEventOpen(eventId)) return StatusCode(409, "Event Closed");
 
             var fullPath = await GetURL(gameType, "/create-game");
+            Console.WriteLine(fullPath.ToString());
             var body = new StreamContent(Request.Body);
 
             if (!string.IsNullOrEmpty(Request.ContentType)) body.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
@@ -118,7 +130,7 @@ public class adminHTTPController : ControllerBase
 
             switch (_mongoCRUDController.CreateGame(gameDataBson, eventId, gameId, gameType))
             {
-                case DatabaseCRUDStatus.SUCCESS: return StatusCode(201);
+                case DatabaseCRUDStatus.SUCCESS: return StatusCode(201, new { newGameId = gameId });
                 case DatabaseCRUDStatus.NOTFOUND: return StatusCode(404, "Event Not Found");
                 case DatabaseCRUDStatus.FAILURE: return StatusCode(500);
 
@@ -199,6 +211,7 @@ public class adminHTTPController : ControllerBase
             var reqBodyJson = await new StreamReader(reqBody.ReadAsStream()).ReadToEndAsync();
 
             var body = ParseBodyAndAppend(reqBodyJson, "gameData", gameInstancData.RootElement.GetRawText());
+            Console.WriteLine(body.ToJsonString());
 
             var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
 
@@ -248,7 +261,7 @@ public class adminHTTPController : ControllerBase
     
     [Authorize(Roles = "admin")]
     [HttpGet]
-    [Route("/validate-payout/{gameType}")]
+    [Route("/payout/{gameType}")]
     public async Task<IActionResult> GetValidatePayoutSchema(string gameType)
     {
         return await GetPostSchema(gameType, "/validate-payout");
@@ -262,7 +275,7 @@ public class adminHTTPController : ControllerBase
     /// <returns></returns>
     [Authorize(Roles = "admin")]
     [HttpPost]
-    [Route("/validate-payout/{eventId}/{gameId}")]
+    [Route("/payout/{eventId}/{gameId}")]
     public async Task<IActionResult> BeginPayout(string eventId, string gameId)
     {
         try
@@ -296,6 +309,7 @@ public class adminHTTPController : ControllerBase
             var message = new JsonObject()
             {
                 ["gameType"] = gameType,
+                ["gameId"] = gameId,
                 ["bets"] = bets,
                 ["gameData"] = JsonNode.Parse(gameData.RootElement.GetRawText()),
                 ["gameBetsData"] = betsData,

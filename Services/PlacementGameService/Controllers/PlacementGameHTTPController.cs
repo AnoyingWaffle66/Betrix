@@ -93,7 +93,7 @@ public class PlacementGameHTTPController : ControllerBase
         {
             if (placements.ContainsKey(bet.Option))
             {
-                winners.Add(bet.UserId, bet.Amount * payoutData.GameData.PlacmentMultipliers[placements[bet.Option]]);
+                winners.Add(bet.UserId, bet.Amount * payoutData.GameData.PlacementMultipliers[placements[bet.Option]]);
             }
         }
 

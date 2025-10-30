@@ -46,6 +46,20 @@ public class MongoDBCRUDController
         }
         return success;
     }
+
+    public bool DoesEventExist(string eventId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
+        return _events.CountDocuments(filter) == 1;
+    }
+    
+    public bool CloseEvent(string eventId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
+        var update = Builders<BsonDocument>.Update.Set("open", false);
+        var results = _events.UpdateOne(filter, update);
+        return (results.MatchedCount == 0 || results.ModifiedCount == 0) ? false : true;
+    }
     
     public bool IsEventOpen(string eventId)
     {
