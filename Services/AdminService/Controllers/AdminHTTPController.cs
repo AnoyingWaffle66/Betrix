@@ -56,6 +56,7 @@ public class adminHTTPController : ControllerBase
             {"description", newEventData.EventDescription},
             {"admins", new BsonArray{ adminId} },
             {"games", new BsonArray{ } },
+            {"user",new BsonArray{ } },
             {"open", true}
         };
 
@@ -308,6 +309,7 @@ public class adminHTTPController : ControllerBase
 
             var message = new JsonObject()
             {
+                ["eventId"] = eventId,
                 ["gameType"] = gameType,
                 ["gameId"] = gameId,
                 ["bets"] = bets,

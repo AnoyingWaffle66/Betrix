@@ -1,22 +1,21 @@
 const env = process.env;
 
+//Express
 const express = require('express')
 const app = express()
 app.get("/health", (req, res) => {
     res.status(200).send("healthy");
 })
 
-app.listen(5000, function (err){
+app.listen(5000, function (err) {
     if (err) console.log(err);
     console.log(`Heath check on port 5000`);
 })
 
-const zmq = require("zeromq");
-const PORT = process.env.PORT || 3000
-
+//Redis
 const redis = require('redis');
 
-const client = redis.createClient({
+const redisClient = redis.createClient({
     password: env.REDIS_PASSWORD,
     socket: {
         host: "redis",
@@ -24,9 +23,18 @@ const client = redis.createClient({
     }
 });
 
-client.on('error', err => console.log("Redis Error", err));
+redisClient.on('error', err => console.log("Redis Error", err));
+
+//MongoDB
+const { MongoClient, ServerApiVersion} = require('mongodb');
+const uri = `mongodb://${env.MONGODB_USER}:${env.MONGODB_PASSWORD}@mongodb:27017/?authSource=admin`;
+console.log(uri);
+const mongoClient = new MongoClient(uri)
 
 
+//Zero MQ
+const zmq = require("zeromq");
+const PORT = process.env.PORT || 3000
 
 async function run() {
     const sock = new zmq.Pull();
@@ -35,23 +43,20 @@ async function run() {
     console.log(`Listener on port ${PORT}`);
 
     for await (const [msg] of sock) {
-        console.log(JSON.parse(msg.toString()))
         payout(JSON.parse(msg.toString()));
     }
 }
 
+
 async function payout(msg) {
+    console.log(msg);
     var baseUrl = await getPayoutUrl(msg.gameType);
     var body = {
         "gameData": msg.gameData,
         "gameResults": msg.gameResults,
         "bets": msg.bets
     }
-    
-    console.log(body);
-
     const url = new URL("/payout", baseUrl).toString();
-    console.log(url);
     var response = await fetch(url, {
         "method": "POST",
         headers: {
@@ -59,16 +64,61 @@ async function payout(msg) {
         },
         "body": JSON.stringify(body)
     })
-    
-    if (response.Ok){
-        console.log(await response.json())
+
+    if (response.ok) {
+        var bets = await response.json();
+        await updateUsers(bets, msg.eventId);
+        await clearRedis(msg.gameId);
+
     } else {
         console.log(response.status + "\n" + JSON.stringify(await response.text()))
     }
 }
 
-async function clearRedis(){
+async function updateUsers(bets, eventId) {
+    try {
+        await mongoClient.connect();
+        const db = mongoClient.db("neubet");
+        const events = db.collection("events");
+
+        for (var userId in bets) {
+            console.log(eventId);
+            var status = await events.updateOne(
+                {
+                    "event_id":eventId,
+                    "users.userId":userId
+                },
+                {
+                    "$inc" : {
+                        "users.$.balance": bets[userId]
+                    }
+                }
+            );
+            console.log(status);
+            if (status.matchedCount == 0 && status.upsertedCount == 0){
+                console.log(`BALANCE FAILED TO UPDATE USER ${userId}, WINNINGS ${bets[userId]}`);
+            }
+        }
     
+    } catch (err){
+        console.log(err);
+    } finally {
+        await mongoClient.close();
+    }
+}
+
+async function clearRedis(gameId){
+    try {
+    await redisClient.connect();
+    redisClient.del(`game:${gameId}:bets`);
+    redisClient.del(`game:${gameId}`);
+
+    //redisClient.HSET(`game:${gameId}`, "bets-open", "0");
+    } catch (err) {
+        console.log(err);
+    } finally {
+        await redisClient.close();
+    }
 }
 
 async function getPayoutUrl(gameType) {

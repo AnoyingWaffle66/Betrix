@@ -80,6 +80,8 @@ services:
       context: ./Services/PayoutService/
       dockerfile: Dockerfile
     container_name: payoutservice
+    env_file:
+      - ./Services/PayoutService/.env
     networks:
       - neubet-network
     healthcheck:
