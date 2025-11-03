@@ -53,6 +53,7 @@ async function payout(msg) {
     var baseUrl = await getPayoutUrl(msg.gameType);
     var body = {
         "gameData": msg.gameData,
+        "gameBetsData": msg.gameBetsData,
         "gameResults": msg.gameResults,
         "bets": msg.bets
     }
@@ -86,7 +87,7 @@ async function updateUsers(bets, eventId) {
             var status = await events.updateOne(
                 {
                     "event_id":eventId,
-                    "users.userId":userId
+                    "users.user_id":userId
                 },
                 {
                     "$inc" : {

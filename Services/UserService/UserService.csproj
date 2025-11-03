@@ -14,12 +14,16 @@
     <PackageReference Include="MySqlConnector" Version="2.4.0" />
     <PackageReference Include="MySqlConnector.DependencyInjection" Version="2.4.0" />
 
+    <PackageReference Include="mongodb.driver" Version="3.5.0" />
+
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="9.0.4" />
     
     <PackageReference Include="AutoMapper" Version="14.0.0" />
     
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.4" />
+    
+    <PackageReference Include="nredisstack" Version="1.1.1" />
 
   </ItemGroup>
 

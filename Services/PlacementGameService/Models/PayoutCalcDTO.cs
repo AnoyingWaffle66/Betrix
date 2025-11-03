@@ -14,7 +14,6 @@ public class PayoutCalcDTO : DTO
     [SchemaIgnore]
     public required JsonElement GameResults { get; set; }
 
-
     [Required]
     [SchemaIgnore]
     public required ICollection<Bet> Bets { get; set; }

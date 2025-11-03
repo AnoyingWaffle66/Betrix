@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using AutoMapper;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Net;
+using System.Security.Claims;
 
 [Route("/")]
 [ApiController]
@@ -22,10 +24,19 @@ public class PlacementGameHTTPController : ControllerBase
     }
 
     [HttpGet]
-    [Route("/create-game")]
-    public async Task<IActionResult> GetCreateGameScehma()
+    [Route("/{endpoint}")]
+    public async Task<IActionResult> GetEndpointSchema(string endpoint)
     {
-        return StatusCode(200, DTO.GetJson(typeof(PlacementGameDTO)).ToString());
+        Type dto = endpoint switch
+        {
+            "create-game" => typeof(PlacementGameDTO),
+            "open-bets" => typeof(OpenBetsDTO),
+            "verify-payout" => typeof(PayoutDTO),
+            "bets" => typeof(BetDTO),
+            _ => null!
+        };
+        if (dto == null) return StatusCode(404, "Endpoint Not Found");
+        return StatusCode(200, DTO.GetJson(dto));
     }
 
     [HttpPost]
@@ -37,14 +48,7 @@ public class PlacementGameHTTPController : ControllerBase
         var gameData = JsonDocument.Parse(JsonSerializer.Serialize(game));
         return StatusCode(200, gameData);
     }
-
-    [HttpGet]
-    [Route("/open-bets")]
-    public async Task<IActionResult> GetOpenBetSchema()
-    {
-        return StatusCode(200, DTO.GetJson(typeof(OpenBetsDTO)).ToString());
-    }
-
+    
     [HttpPost]
     [Route("/open-bets")]
     public async Task<IActionResult> OpenBets([FromBody] OpenBetsDTO openData)
@@ -64,14 +68,6 @@ public class PlacementGameHTTPController : ControllerBase
         return StatusCode(200, returnData);
 
     }
-
-    [HttpGet]
-    [Route("/verify-payout")]
-    public async Task<IActionResult> GetPayoutSchema()
-    {
-        return StatusCode(200, DTO.GetJson(typeof(PayoutDTO)));
-    }
-
     [HttpPost]
     [Route("/verify-payout")]
     public async Task<IActionResult> VerifyPayout([FromBody] PayoutDTO payoutData)
@@ -79,6 +75,10 @@ public class PlacementGameHTTPController : ControllerBase
         for (int i = 1; i <= payoutData.Placements.Count; i++)
         {
             if (!payoutData.Placements.ContainsValue(i)) return StatusCode(400, "Keys Must be sequential starting from one");
+        }
+        foreach (string winner in payoutData.Placements.Keys)
+        {
+            if (!payoutData.Options.Contains(winner)) return StatusCode(400, "Not all 'winner' in current options");
         }
         return StatusCode(200);
     }
@@ -98,7 +98,24 @@ public class PlacementGameHTTPController : ControllerBase
         }
 
         return StatusCode(200, winners);
-        
+
+    }
+
+    [HttpPost]
+    [Route("/bet")]
+    public async Task<IActionResult> CreateBet([FromBody] BetDTO betData)
+    {
+        Console.WriteLine(betData.Choice);
+        ((List<string>)betData.Options).ForEach(Console.Write);
+        if (!betData.Options.Contains(betData.Choice)) return StatusCode(400, "Invalid Option");
+        var bet = new JsonObject
+        {
+            ["userId"] = betData.UserId,
+            ["option"] = betData.Choice,
+            ["amount"] = betData.Amount
+        };
+
+        return StatusCode(200, bet);
     }
 
     [HttpGet]

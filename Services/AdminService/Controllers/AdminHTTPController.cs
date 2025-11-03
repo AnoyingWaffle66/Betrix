@@ -1,21 +1,16 @@
 namespace AdminService;
 
-using System.Diagnostics;
 using System.Net.Http.Headers;
-using System.Runtime.InteropServices;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Diagnostics;
-using Microsoft.OpenApi.Expressions;
 using MongoDB.Bson;
-using StackExchange.Redis;
 
-//TODO Migrate all Gets to one endpoint
 //TODO Fix Error Handling for upstream errors
+//OOPify repeated Code
 
 [Route("/")]
 [ApiController]
@@ -37,6 +32,19 @@ public class adminHTTPController : ControllerBase
     }
 
     /// <summary>
+    /// Gets the POST endpoint shcema matching the endpoint given for the requested game type
+    /// </summary>
+    /// <param name="endpoint">Endpoint to Find</param>
+    /// <param name="gameType">Game Type to find the game of</param>
+    /// <returns>Status Code and message accurate the outcome of the request</returns>
+    [HttpGet]
+    [Route("/schema/{endpoint}/{gameType}")]
+    public async Task<IActionResult> GetEndpointSchema(string endpoint, string gameType)
+    {
+        return await GetPostSchema(gameType, endpoint);
+    }
+
+    /// <summary>
     /// Creates a new Event for the admin who created the event
     /// </summary>
     /// <param name="newEventData">DTO representing the required data for creating a new event</param>
@@ -54,6 +62,7 @@ public class adminHTTPController : ControllerBase
             {"event_id", eventId.ToString()},
             {"name", newEventData.EventName},
             {"description", newEventData.EventDescription},
+            {"starting_balance", newEventData.StartingBalance},
             {"admins", new BsonArray{ adminId} },
             {"games", new BsonArray{ } },
             {"user",new BsonArray{ } },
@@ -64,7 +73,7 @@ public class adminHTTPController : ControllerBase
     }
     
     [HttpPost]
-    [Authorize(Roles = ("admin"))]
+    [Authorize(Roles = "admin")]
     [Route("/close-event/{eventId}")]
     public async Task<IActionResult> CloseEvent(string eventId)
     {
@@ -86,19 +95,6 @@ public class adminHTTPController : ControllerBase
     }
 
     /// <summary>
-    /// Gets the create-game endpoint schema for a game of the specified type
-    /// </summary>
-    /// <param name="gameType">Name of the given Game Type</param>
-    /// <returns>Status Code 200 + Json Document List of all event in the system</returns>
-    [HttpGet]
-    [Authorize(Roles = "admin")]
-    [Route("/create-game/{gameType}")]
-    public async Task<IActionResult> GetCreateGameSchema(string gameType)
-    {
-        return await GetPostSchema(gameType, "/create-game");
-    }
-
-    /// <summary>
     /// Creates a Game of Game Type registerd to the Event with Event ID
     /// </summary>
     /// <param name="gameType">The type of the Game to be created</param>
@@ -112,7 +108,7 @@ public class adminHTTPController : ControllerBase
         try
         {
 
-            if (_mongoCRUDController.GetEventAsBson(eventId) == null) return StatusCode(404, "Event Not Found");
+            if (!_mongoCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
             if (!_mongoCRUDController.IsEventOpen(eventId)) return StatusCode(409, "Event Closed");
 
             var fullPath = await GetURL(gameType, "/create-game");
@@ -129,13 +125,8 @@ public class adminHTTPController : ControllerBase
 
             var gameId = Guid.NewGuid().ToString();
 
-            switch (_mongoCRUDController.CreateGame(gameDataBson, eventId, gameId, gameType))
-            {
-                case DatabaseCRUDStatus.SUCCESS: return StatusCode(201, new { newGameId = gameId });
-                case DatabaseCRUDStatus.NOTFOUND: return StatusCode(404, "Event Not Found");
-                case DatabaseCRUDStatus.FAILURE: return StatusCode(500);
+            return _mongoCRUDController.CreateGame(gameDataBson, eventId, gameId, gameType) ? StatusCode(201, new { newGameId = gameId }) : StatusCode(500);
 
-            }
         }
         catch (HttpRequestException e)
         {
@@ -156,24 +147,8 @@ public class adminHTTPController : ControllerBase
             Console.WriteLine(e);
             return StatusCode(500);
         }
-
-        return StatusCode(500);
-
     }
 
-/// <summary>
-/// Gets the Open Bets endpoint schema for a given game type
-/// </summary>
-/// <param name="gameType">Type of the game to get the schema for</param>
-/// <returns>Json schema for the game's Open Bets schema</returns>
-    [HttpGet]
-    [Route("/open-bets/{gameType}")]
-    public async Task<IActionResult> GetOpenBetsSchema(string gameType)
-    {
-        return await GetPostSchema(gameType, "/open-bets");
-    }
-
-    /// <summary>
     /// Opens a betting period for a specific game on a specific event
     /// </summary>
     /// <param name="eventId">Guid ID for the event the game is part of</param>
@@ -259,15 +234,6 @@ public class adminHTTPController : ControllerBase
         if (!_redisCRUDController.DoesExist(gameId)) return StatusCode(404, "No Open Bets Data Exists For Given Game");
         return _redisCRUDController.CloseBets(gameId) ? StatusCode(200) : StatusCode(500);
     }
-    
-    [Authorize(Roles = "admin")]
-    [HttpGet]
-    [Route("/payout/{gameType}")]
-    public async Task<IActionResult> GetValidatePayoutSchema(string gameType)
-    {
-        return await GetPostSchema(gameType, "/validate-payout");
-    }
-
 
     /// <summary>
     /// Closes the bets for a given game and triggers payouts
@@ -281,7 +247,6 @@ public class adminHTTPController : ControllerBase
     {
         try
         {
-
             var gameType = _mongoCRUDController.GetGameTypeFromEventAndGameIDs(eventId, gameId);
             if (gameType == null) return StatusCode(404, "Event or Game not found");
             
@@ -289,10 +254,8 @@ public class adminHTTPController : ControllerBase
             var betsData = _redisCRUDController.GetGameData(gameId);
 
             var gameData = _mongoCRUDController.GetGameDataById(gameId);
-            var reqBody = new StreamContent(Request.Body);
 
-            if (!string.IsNullOrEmpty(Request.ContentType)) reqBody.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
-            var reqBodyJson = await new StreamReader(reqBody.ReadAsStream()).ReadToEndAsync();
+            var reqBodyJson = await getHTTPReqBody(Request);
 
             var validateData = ParseBodyAndAppend(reqBodyJson, "gameData", gameData);
 
@@ -300,7 +263,8 @@ public class adminHTTPController : ControllerBase
             if (fullPath == null) return StatusCode(404, "Game Type Not Found");
 
             var body = ParseBodyAndAppend(reqBodyJson, "gameData", gameData.RootElement.GetRawText());
-            Console.WriteLine(body.ToJsonString());
+            body["gameBetsData"] = betsData;
+            Console.WriteLine(body.ToString());
 
             var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
             
@@ -314,7 +278,7 @@ public class adminHTTPController : ControllerBase
                 ["gameId"] = gameId,
                 ["bets"] = bets,
                 ["gameData"] = JsonNode.Parse(gameData.RootElement.GetRawText()),
-                ["gameBetsData"] = betsData,
+                ["gameBetsData"] = betsData.DeepClone(),
                 ["gameResults"] = JsonNode.Parse(reqBodyJson)
             };
             return _messageProducer.SendPayoutData(message) ? StatusCode(202) : StatusCode(500);
@@ -338,8 +302,6 @@ public class adminHTTPController : ControllerBase
             Console.WriteLine(e);
             return StatusCode(500);
         }
-
-
     }
     
 
@@ -473,4 +435,13 @@ public class adminHTTPController : ControllerBase
         }
     }
 
+    public async Task<string> getHTTPReqBody(HttpRequest Request)
+    {
+            var reqBodyContent = new StreamContent(Request.Body);
+
+            if (!string.IsNullOrEmpty(Request.ContentType)) reqBodyContent.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+            return await new StreamReader(reqBodyContent.ReadAsStream()).ReadToEndAsync();
+
+
+    }
 }

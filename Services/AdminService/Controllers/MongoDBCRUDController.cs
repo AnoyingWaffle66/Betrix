@@ -104,7 +104,7 @@ public class MongoDBCRUDController
         return _events.Find(filter).ToBsonDocument();
     }
 
-    public DatabaseCRUDStatus CreateGame(BsonDocument gameData, string eventId, string gameId, string gameType)
+    public bool CreateGame(BsonDocument gameData, string eventId, string gameId, string gameType)
     {
 
         var doc = new BsonDocument()
@@ -114,24 +114,21 @@ public class MongoDBCRUDController
                 {"game_data", gameData}
             };
 
-
-
         var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
         var update = Builders<BsonDocument>.Update.Push("games", new BsonDocument { { "game_id", gameId }, { "game_type", gameType } });
 
         try
         {
-            if (_events.Find(filter).FirstOrDefault() == null) return DatabaseCRUDStatus.NOTFOUND;
             var status = _events.UpdateOne(filter, update);
-            if (status.MatchedCount == 0 && status.ModifiedCount == 0) return DatabaseCRUDStatus.FAILURE;
+            if (status.MatchedCount == 0 && status.ModifiedCount == 0) return false;
             _games.InsertOne(doc);
-            return DatabaseCRUDStatus.SUCCESS;
+            return true;
 
         }
         catch (Exception e)
         {
             Console.WriteLine(e);
-            return DatabaseCRUDStatus.FAILURE;
+            return false;
         }
 
     }

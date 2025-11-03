@@ -18,6 +18,10 @@ builder.Services.AddDbContext<UserServiceDBContext>(options =>
     options.UseMySQL(connectionString)
 );
 
+builder.Services.AddSingleton<HttpClient>();
+builder.Services.AddSingleton<MongoDBCRUDController>();
+builder.Services.AddSingleton<RedisCRUDController>();
+
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
@@ -53,7 +57,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddHealthChecks(); 
 
-// JWT Auth
+// JWT Aut
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -63,6 +67,7 @@ builder.Services.AddAuthentication(options =>
 {
     o.TokenValidationParameters = new TokenValidationParameters
     {
+
         ValidIssuer = config["JWT_ISSUER"],
         ValidAudience = config["JWT_AUDIENCE"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["JWT_KEY"]!)),
@@ -70,10 +75,17 @@ builder.Services.AddAuthentication(options =>
         ValidateAudience = true,
         ValidateLifetime = true,
         ClockSkew = TimeSpan.FromSeconds(30),
-        ValidateIssuerSigningKey = true
+        ValidateIssuerSigningKey = true,
+        RoleClaimType = "role",
+        NameClaimType = "sub"
+
     };
+    o.MapInboundClaims = false;
+
 });
 builder.Services.AddAuthorization();
+
+
 
 var app = builder.Build();
 

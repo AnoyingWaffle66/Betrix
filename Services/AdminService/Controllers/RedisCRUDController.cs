@@ -79,8 +79,7 @@ public class RedisCRUDController
             .Select(v => v.ToString())
             .ToArray();
         string betsArray = "[" + string.Join(",", betsString) + "]";
-        return JsonArray.Parse(betsArray)!.AsArray();
-        //return string.IsNullOrEmpty(bets) ? new JsonObject() : JsonNode.Parse(bets!)!.AsObject();
+        return JsonNode.Parse(betsArray)!.AsArray();
     }
 
     public JsonObject GetGameData(string gameId)
