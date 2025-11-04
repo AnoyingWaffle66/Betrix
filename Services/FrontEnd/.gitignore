@@ -1,8 +1,6 @@
-front-end/node_modules/
-
-front-end/.next/
-front-end/out/
-
-front-end/build/
+node_modules/
+.next/
+out/
+build/
 
 .env
