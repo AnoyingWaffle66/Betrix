@@ -18,7 +18,8 @@ def check_needs_quotes(key, value):
 
 def check_env_and_example(directory_path):
     example_file_path = os.path.join(directory_path, "env.example")
-    if not os.path.exists(example_file_path): return False
+    if not os.path.exists(example_file_path):
+        return False
 
     env_file_path = os.path.join(directory_path, '.env')
     if not os.path.exists(env_file_path):

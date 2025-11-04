@@ -33,27 +33,15 @@ builder.Services.AddAutoMapper(typeof(Program));
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowNginx", policy =>
+    options.AddPolicy("AllowNginX", policy =>
     {
-        policy.WithOrigins("http://localhost:8080")
+        policy.WithOrigins("http://localhost:80", "http://localhost:8080")
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowAnyOrigin();
     });
 });
 
-/*
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowFrontEnd", policy =>
-    {
-        policy.WithOrigins("http://localhost:4200")
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowAnyOrigin();
-    });
-});
-*/
 
 builder.Services.AddHealthChecks(); 
 
@@ -85,16 +73,12 @@ builder.Services.AddAuthentication(options =>
 });
 builder.Services.AddAuthorization();
 
-
-
 var app = builder.Build();
+app.UseCors("AllowNginX");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseCors("AllowFrontEnd");
-app.UseCors("AllowNginX");
-//app.UseCors(options => options.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod());
 
 app.MapControllers();
 
