@@ -2,10 +2,13 @@
 
 using System.Collections.ObjectModel;
 using System.Linq.Expressions;
+using System.Net.NetworkInformation;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ActionConstraints;
+using Microsoft.EntityFrameworkCore.Update.Internal;
+using Microsoft.JSInterop;
 using MongoDB;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -56,14 +59,58 @@ public class MongoDBCRUDController
         return false;
     }
 
-    public List<BsonDocument> GetEventsAsBson()
+
+    public List<JsonDocument> GetEventsAsJson(string userId)
     {
-        var projection = Builders<BsonDocument>.Projection.Include("event_id").Include("name").Include("description").Include("game_type").Include("games");
-        return _events.Find(new BsonDocument()).Project(projection).ToList();
+        var filter = Builders<BsonDocument>.Filter.Eq("users.user_id", userId);
+        var projection = Builders<BsonDocument>.Projection.Include("event_id").Include("name").Include("description").Include("users").Exclude("_id");
+
+        var bsonList = _events.Find(filter).Project(projection).ToList();
+        var jsonList = new List<JsonDocument>();
+
+        bsonList.ForEach(bsonObj =>
+        {
+            var eventId = bsonObj.GetValue("event_id", "").AsString;
+            var name = bsonObj.GetValue("name", "").AsString;
+            var description = bsonObj.GetValue("description", "").AsString;
+
+            bool isRegistered = false;
+            if (bsonObj.Contains("users") && bsonObj["users"].IsBsonArray)
+            {
+                foreach (var user in bsonObj["users"].AsBsonArray)
+                {
+                    if (user.AsBsonDocument["user_id"].AsString == userId)
+                    {
+                        isRegistered = true;
+                        break;
+                    }
+                }
+            }
+
+            var jsonString = JsonSerializer.Serialize(new
+            {
+                eventId,
+                name,
+                description,
+                isRegistered
+            });
+
+            jsonList.Add(JsonDocument.Parse(jsonString));
+        });
+
+        return jsonList;
     }
-    public List<JsonDocument> GetEventsAsJson()
+    public List<BsonDocument> GetGamesForEventAsBson(string eventId)
     {
-        List<BsonDocument> bsonList = GetEventsAsBson();
+        var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
+        var projection = Builders<BsonDocument>.Projection.Include("games").Exclude("_id");
+
+        return _events.Find(filter).Project(projection).ToList();
+    }
+
+    public List<JsonDocument> GetGamesForEventAsJson(string eventId)
+    {
+        List<BsonDocument> bsonList = GetGamesForEventAsBson(eventId);
         List<JsonDocument> jsonList = new List<JsonDocument>();
 
         bsonList.ForEach(bsonObj =>
@@ -87,25 +134,21 @@ public class MongoDBCRUDController
         return _events.Find(filter).ToBsonDocument();
     }
 
-    public List<BsonDocument> GetGamesForEventAsBson(string eventId)
+    public List<JsonDocument> GetUserEventsAsJson(string userId)
     {
-        var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
-        var projection = Builders<BsonDocument>.Projection.Include("games").Exclude("_id");
+        var filter = Builders<BsonDocument>.Filter.Eq("users.user_id", userId);
+        var projection = Builders<BsonDocument>.Projection.Include("event_id").Include("name").Include("description").Exclude("_id");
 
-        return _events.Find(filter).Project(projection).ToList();
-    }
-
-    public List<JsonDocument> GetGamesForEventAsJson(string eventId)
-    {
-        List<BsonDocument> bsonList = GetGamesForEventAsBson(eventId);
-        List<JsonDocument> jsonList = new List<JsonDocument>();
+        var bsonList = _events.Find(filter).Project(projection).ToList();
+        var jsonList = new List<JsonDocument>();
 
         bsonList.ForEach(bsonObj =>
         {
-            jsonList.Add(JsonDocument.Parse(bsonObj.ToJson()));
+            jsonList.Add(JsonDocument.Parse(bsonObj.AsBsonDocument.ToJson()));
         });
 
         return jsonList;
+    
     }
 
     public JsonDocument GetGameDataById(string gameId)
@@ -127,7 +170,6 @@ public class MongoDBCRUDController
         return null!;
 
     }
-
 
     public string GetGameTypeFromEventAndGameIDs(string eventId, string gameId)
     {
@@ -163,12 +205,13 @@ public class MongoDBCRUDController
         var result = _events.UpdateOne(filter, update);
         return result.MatchedCount == 1 && result.ModifiedCount == 1;
     }
-    public bool IsUserRegistered(string userId, string gameId, string eventId)
+
+    public bool IsUserRegistered(string userId, string eventId)
     {
         var filterBuilder = Builders<BsonDocument>.Filter;
-        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("games.game_id", gameId), filterBuilder.Eq("users.user_id", userId));
+        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("users.user_id", userId));
 
-        var data = _events.Find(filter);
+        var data = _events.Find(filter).FirstOrDefault();
         return data != null;
 
     }
@@ -192,7 +235,44 @@ public class MongoDBCRUDController
             return -1;
         }
 
+    }
 
+    public bool TakeBetMoney(string eventId, string userId, int bet)
+    {
+        var filterBuilder = Builders<BsonDocument>.Filter;
+        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("users.user_id", userId));
+        var update = Builders<BsonDocument>.Update.Inc("users.$.balance", -1 * bet);
+
+        var status = _events.UpdateOne(filter, update);
+        return status.MatchedCount == 1 && status.ModifiedCount == 1;
+    }
+
+    public bool UserHasFunds(string eventId, string userId, int debit)
+    {
+        var filterBuilder = Builders<BsonDocument>.Filter;
+        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("users.user_id", userId));
+        var projection = Builders<BsonDocument>.Projection.Include("users.$");
+
+        var data = _events.Find(filter).Project(projection).FirstOrDefault();
+
+        if (data == null) return false;
+
+        try
+        {
+            var userArray = data["users"].AsBsonArray;
+            if (userArray.Count == 0) return false;
+
+            var userDoc = userArray[0].AsBsonDocument;
+            if (!userDoc["user_id"].AsString.Equals(userId)) return false;
+            var currentBalance = userDoc["balance"].AsInt32;
+
+            return currentBalance >= debit;
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e);
+            return false;
+        }
     }
 
 }

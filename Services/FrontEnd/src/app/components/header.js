@@ -11,13 +11,7 @@ export default function Header() {
     const pathname = usePathname();
 
     const isOnUnAuthed = ['/register', '/signin'].includes(pathname);
-/*
-    const handleLogout = () => {
-        Cookies.remove('jwt');
-        router.push('/signin');
-    };
 
-    */
     return (
         <header>
             <nav className="bg-neuGrey w-full flex items-center justify-between px-6 py-4">
@@ -38,24 +32,24 @@ export default function Header() {
                     {isOnUnAuthed ? (
                         <ul className="flex space-x-6 justify-center">
                             <li>
-                                <Link href="/signin" className="text-white text-xl hover:text-neuYellow transition duration-200">Sign In</Link>
+                                <Link href="/signin" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">Sign In</Link>
                             </li>
                             <li>
-                                <Link href="/register" className="text-white text-xl hover:text-neuYellow transition duration-200">Register</Link>
+                                <Link href="/register" className="text-white text-xl sm:text-md hover:text-neuYellow transition duration-200">Register</Link>
                             </li>
                         </ul>
                     ) : (
                         <ul className="flex space-x-6 justify-center">
                             <li>
-                                <Link href="/" className="text-white text-xl hover:text-neuYellow transition duration-200">Home</Link>
+                                <Link href="/" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">Home</Link>
                             </li>
                             <li>
-                                <Link href="/events" className="text-white text-xl hover:text-neuYellow transition duration-200">Events</Link>
+                                <Link href="/events" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">My Events</Link>
                             </li>
                             <li>
                                 <button
                                     onClick={handleLogout}
-                                    className="text-white text-xl hover:text-neuYellow transition duration-200"
+                                    className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200"
                                 >
                                     Log Out
                                 </button>

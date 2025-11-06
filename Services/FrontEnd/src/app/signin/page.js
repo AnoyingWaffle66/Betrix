@@ -7,7 +7,7 @@ import Cookies from 'js-cookie';
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 export default function signin() {
-    const [identifier, setIdentifier] = useState('');  // Stores either email or username
+    const [identifier, setIdentifier] = useState('');  
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);
     const [error, setError] = useState('');
@@ -94,7 +94,7 @@ export default function signin() {
                         <input
                             type="checkbox"
                             checked={rememberMe}
-                            onChange={(e) => setRememberMe(e.target.checked)} // Update the rememberMe state
+                            onChange={(e) => setRememberMe(e.target.checked)} 
                             id="rememberMe"
                             className="checkbox"
                         />

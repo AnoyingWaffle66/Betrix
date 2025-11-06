@@ -14,6 +14,8 @@ using MySql.Data.MySqlClient;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Org.BouncyCastle.Bcpg;
+using Org.BouncyCastle.Utilities;
+using System.Configuration;
 
 [Route("/")]
 [ApiController]
@@ -42,7 +44,7 @@ public class UserHTTPController : ControllerBase
     }
 
     [HttpPost]
-    [Route("register")]
+    [Route("/register")]
     public async Task<IActionResult> SignUp([FromBody] RegisterDTO registerData)
     {
         try
@@ -86,7 +88,7 @@ public class UserHTTPController : ControllerBase
     }
 
     [HttpPost]
-    [Route("signin")]
+    [Route("/signin")]
     public async Task<IActionResult> Login([FromBody] LoginDTO loginInfo)
     {
         User? user;
@@ -135,7 +137,19 @@ public class UserHTTPController : ControllerBase
     [Route("/events")]
     public async Task<IActionResult> FindGames()
     {
-        return StatusCode(200, _mongoDBCRUDController.GetEventsAsJson());
+        var userId = User.FindFirstValue("sub");
+        if (userId == null) return StatusCode(401);
+        return StatusCode(200, _mongoDBCRUDController.GetEventsAsJson(userId));
+    }
+
+    [HttpGet]
+    [Authorize]
+    [Route("/my-events")]
+    public async Task<IActionResult> GetUserEvents()
+    {
+        var userId = User.FindFirstValue("sub");
+        return (userId == null)? StatusCode(401): StatusCode(200, _mongoDBCRUDController.GetUserEventsAsJson(userId));
+        
     }
 
     [HttpPost]
@@ -146,6 +160,7 @@ public class UserHTTPController : ControllerBase
         var userId = User.FindFirstValue("sub");
         if (userId == null) return StatusCode(400, "Invalid JWT");
         if (!_mongoDBCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
+        if (_mongoDBCRUDController.IsUserRegistered(userId, eventId)) return StatusCode(409, "User Already Registered");
         return _mongoDBCRUDController.AddUserToEvent(userId, eventId) ? StatusCode(200) : StatusCode(500);
 
     }
@@ -158,7 +173,7 @@ public class UserHTTPController : ControllerBase
         try
         {
             var userId = User.FindFirstValue("sub");
-            if (!_mongoDBCRUDController.IsUserRegistered(userId!, gameId, eventId)) return StatusCode(403, "User Not Registered to Event Game is Part Of");
+            if (!_mongoDBCRUDController.IsUserRegistered(userId!, eventId)) return StatusCode(403, "User Not Registered to Event Game is Part Of");
 
             if (!_redisCRUDController.IsOpen(gameId)) return StatusCode(409, "Game not open for bets");
 
@@ -180,9 +195,14 @@ public class UserHTTPController : ControllerBase
 
             var response = await _httpClient.PostAsync(url, bodyContext);
             response.EnsureSuccessStatusCode();
-            var bet = await response.Content.ReadAsStringAsync();
+            var betData = await response.Content.ReadAsStringAsync();
 
-            return _redisCRUDController.SaveBet(gameId, bet) ? StatusCode(200) : StatusCode(500);
+            var betDataJson = JsonNode.Parse(betData)!.AsObject();
+            int debit = int.Parse(betDataJson["debit"]!.ToString());
+
+            if (!_mongoDBCRUDController.UserHasFunds(eventId, userId!, debit)) return StatusCode(409, "Insufficient Funds");
+
+            return (_redisCRUDController.SaveBet(gameId, betData) && _mongoDBCRUDController.TakeBetMoney(eventId, userId!, debit))? StatusCode(200) : StatusCode(500, "Database Error");
 
         }
         catch (HttpRequestException e)
@@ -213,7 +233,7 @@ public class UserHTTPController : ControllerBase
     [Route("/validate")]
     public async Task<IActionResult> IsSignedIn()
     {
-        return StatusCode(200);
+        return StatusCode(200, "ok");
     }
 
     private async Task<string> GetURL(string gameType, string endpoint)

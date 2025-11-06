@@ -63,7 +63,6 @@ public class PlacementGameHTTPController : ControllerBase
         openData.Options.ToList().ForEach(option => options.Add(option)); ;
 
         var returnData = new JsonObject { ["options"] = options };
-        Console.WriteLine(returnData);
 
         return StatusCode(200, returnData);
 
@@ -106,13 +105,13 @@ public class PlacementGameHTTPController : ControllerBase
     public async Task<IActionResult> CreateBet([FromBody] BetDTO betData)
     {
         Console.WriteLine(betData.Choice);
-        ((List<string>)betData.Options).ForEach(Console.Write);
         if (!betData.Options.Contains(betData.Choice)) return StatusCode(400, "Invalid Option");
         var bet = new JsonObject
         {
             ["userId"] = betData.UserId,
             ["option"] = betData.Choice,
-            ["amount"] = betData.Amount
+            ["amount"] = betData.Amount,
+            ["debit"] = betData.Amount
         };
 
         return StatusCode(200, bet);

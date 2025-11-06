@@ -1,18 +1,18 @@
 services:
 
-  front-end:
-    image: neubet/front-end:latest
-    build:
-      context: ./Services/FrontEnd/
-      dockerfile: Dockerfile
-    container_name: frontend
-    ports:
-      - 8080:8080
-    healthcheck:
-      test: ["CMD", "curl",  "http://localhost:8080/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+#  front-end:
+#    image: neubet/front-end:latest
+#    build:
+#      context: ./Services/FrontEnd/
+#      dockerfile: Dockerfile
+#    container_name: frontend
+#    ports:
+#      - 8080:8080
+#    healthcheck:
+#      test: ["CMD", "curl",  "http://localhost:8080/health"]
+#      interval: 10s
+#      timeout: 5s
+#      retries: 5
 
   user-service:
     image: neubet/user-service:latest
@@ -20,6 +20,8 @@ services:
       context: ./Services/UserService/
       dockerfile: Dockerfile
     container_name: userservice
+    ports:
+      - 3000:8080
     env_file:
       - ./Services/UserService/.env
       - ./.env

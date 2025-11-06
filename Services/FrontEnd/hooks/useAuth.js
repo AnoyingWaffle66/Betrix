@@ -21,23 +21,19 @@ export function useAuth() {
 
         if (!token) {
             if (!onPreAutPath) {
-                // If the token is not present and the user is not on a public route,
-                // redirect them to /signin
                 router.replace('/signin');
             }
-            return; // Exit early if no token is found
+            return; 
         }
 
         const checkToken = async () => {
             const valid = await validateToken(token);
             if (!valid) {
                 if (!onPreAutPath) {
-                    // If the token is invalid and we're not on a public route, redirect to /signin
                     router.replace('/signin');
                 }
             } else {
                 if (onPreAutPath) {
-                    // If the user is authorized and on a public route, redirect them to /
                     router.replace('/');
                 }
             }
@@ -47,7 +43,6 @@ export function useAuth() {
     }, [pathname, router]);
 }
 
-// Example validateToken function
 async function validateToken(token) {
     const url = new URL("/user/validate", BACKEND_URL);
     try {
@@ -66,10 +61,7 @@ async function validateToken(token) {
     }
 }
 
-// Function to handle logout and JWT cookie removal
 export function handleLogout() {
-    // Remove the JWT cookie
     Cookies.remove('jwt');
-    // Redirect to /signin after removing the token
     window.location.href = '/signin';
 }

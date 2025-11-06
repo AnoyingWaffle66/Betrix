@@ -24,21 +24,18 @@ export default function RegisterPage() {
         setPasswordError('');
         setPasswordMatchError('');
 
-        // Email domain validation (must belong to neumont.edu or student.neumont.edu)
         const emailDomainRegex = /^[a-zA-Z0-9._%+-]+@(neumont\.edu|student\.neumont\.edu)$/;
         if (!emailDomainRegex.test(email)) {
             setEmailError('Please provide a valid Neumont email address (neumont.edu or student.neumont.edu).');
             isValid = false;
         }
 
-        // Password regex validation (must have at least 1 lowercase, 1 uppercase, 1 digit, and be at least 8 characters long)
         const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*\W).{8,}$/;
         if (!passwordRegex.test(password)) {
             setPasswordError('Password must be at least 8 characters long, contain at least one lowercase letter, one uppercase letter, one special character, and one number.');
             isValid = false;
         }
 
-        // Confirm Password validation (must match the first password)
         if (password !== confirmPassword) {
             setPasswordMatchError('Passwords do not match. Please ensure both passwords are the same.');
             isValid = false;
@@ -52,7 +49,6 @@ export default function RegisterPage() {
 
         setError('');
 
-        // Basic validation for required fields
         if (!firstName || !lastName || !username || !email || !password || !confirmPassword) {
             setError('Please fill in all fields.');
             return;
@@ -79,7 +75,6 @@ export default function RegisterPage() {
             });
 
             if (!response.ok) {
-                // Handle specific backend errors
                 if (response.status === 409) {
                     setError('The username or email is already in use. Please choose another one.');
                 } else if (response.status === 422) {
@@ -90,7 +85,6 @@ export default function RegisterPage() {
                 return;
             }
 
-            // If registration is successful, proceed to the login page
             router.push('/signin');
         } catch (err) {
             setError(err.message);
