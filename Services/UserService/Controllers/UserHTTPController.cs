@@ -16,6 +16,7 @@ using System.Text.Json.Nodes;
 using Org.BouncyCastle.Bcpg;
 using Org.BouncyCastle.Utilities;
 using System.Configuration;
+using Org.BouncyCastle.Asn1.Iana;
 
 [Route("/")]
 [ApiController]
@@ -49,7 +50,7 @@ public class UserHTTPController : ControllerBase
     {
         try
         {
-            if (_dbContext.Users.Any(u => u.Email == registerData.Email || u.Username == registerData.Username)) return StatusCode(409, "User exists with given Username or Email");
+            if (_dbContext.Users.Any(u => u.Email.ToLower() == registerData.Email.ToLower() || u.Username.ToLower() == registerData.Username.ToLower())) return StatusCode(409, "User exists with given Username or Email");
             if (!Regex.IsMatch(registerData.Email.Trim(), @"^[^@\s]+@(student\.)?neumont\.edu$", RegexOptions.IgnoreCase)) return StatusCode(422, "Email not part of the correct domain");
             if (!Regex.IsMatch(registerData.Password, @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*\W).{8,}$")) return StatusCode(400, "Password does not meet requirements");
         }
@@ -94,7 +95,7 @@ public class UserHTTPController : ControllerBase
         User? user;
         try
         {
-            user = await _dbContext.Users.FirstOrDefaultAsync(u => (u.Username == loginInfo.Identifier || u.Email == loginInfo.Identifier) && u.Password == Utils.GetHashedString(loginInfo.Password));
+            user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username.ToLower() == loginInfo.Identifier.ToLower() || u.Email.ToLower() == loginInfo.Identifier.ToLower() && u.Password == Utils.GetHashedString(loginInfo.Password));
         }
         catch (MySqlException e)
         {
@@ -148,8 +149,21 @@ public class UserHTTPController : ControllerBase
     public async Task<IActionResult> GetUserEvents()
     {
         var userId = User.FindFirstValue("sub");
-        return (userId == null)? StatusCode(401): StatusCode(200, _mongoDBCRUDController.GetUserEventsAsJson(userId));
-        
+        return (userId == null) ? StatusCode(401) : StatusCode(200, _mongoDBCRUDController.GetUserEventsAsJson(userId));
+    }
+
+    [HttpGet]
+    [Authorize]
+    [Route("/my-event-data/{eventId}")]
+    public async Task<IActionResult> GetUserEventData(string eventId)
+    {
+        var userId = User.FindFirstValue("sub");
+        if (userId == null) return StatusCode(401);
+        if (!_mongoDBCRUDController.DoesEventExist(eventId)) return StatusCode(404);
+        if (!_mongoDBCRUDController.IsUserRegistered(userId, eventId)) return StatusCode(409, "User Not Registered");
+        var data = _mongoDBCRUDController.GetUserEventData(userId, eventId);
+        return StatusCode(200, _mongoDBCRUDController.GetUserEventData(userId, eventId));
+
     }
 
     [HttpPost]
@@ -165,44 +179,30 @@ public class UserHTTPController : ControllerBase
 
     }
 
-    [HttpPost]
+    [HttpGet]
+    [Route("/games/{eventId}")]
+    public async Task<IActionResult> GetGameForEvent(string eventId)
+    {
+        if (!_mongoDBCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
+        return StatusCode(200, _mongoDBCRUDController.GetGamesForEventAsJson(eventId));
+    }
+
+    [HttpGet]
     [Authorize]
-    [Route("/bet/{eventId}/{gameId}")]
-    public async Task<IActionResult> PlaceBet(string eventId, string gameId)
+    [Route("bet-schema/{eventId}/{gameId}")]
+    public async Task<IActionResult> GetBetSchema(string eventId, string gameId)
     {
         try
         {
-            var userId = User.FindFirstValue("sub");
-            if (!_mongoDBCRUDController.IsUserRegistered(userId!, eventId)) return StatusCode(403, "User Not Registered to Event Game is Part Of");
-
-            if (!_redisCRUDController.IsOpen(gameId)) return StatusCode(409, "Game not open for bets");
-
             var gameType = _mongoDBCRUDController.GetGameTypeFromEventAndGameIDs(eventId, gameId);
-            if (gameType == null) return StatusCode(404, "Event Or Game Not Found");
-            var reqBody = new StreamContent(Request.Body);
+            if (gameType == null) return StatusCode(404);
+            var fullPath = await GetURL(gameType, "/schema/bet");
+            Console.WriteLine(fullPath);
+            var schemaResponse = await _httpClient.GetAsync(fullPath);
 
-            if (!string.IsNullOrEmpty(Request.ContentType)) reqBody.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
-            var reqBodyJson = await new StreamReader(reqBody.ReadAsStream()).ReadToEndAsync();
-
-            var url = await GetURL(gameType, "/bet");
-
-            var gameData = _redisCRUDController.GetGameData(gameId).ToJsonString();
-
-            var body = ParseBodyAndAppend(reqBodyJson, "gameData", gameData);
-            body["userId"] = userId;
-            Console.WriteLine(body);
-            var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
-
-            var response = await _httpClient.PostAsync(url, bodyContext);
-            response.EnsureSuccessStatusCode();
-            var betData = await response.Content.ReadAsStringAsync();
-
-            var betDataJson = JsonNode.Parse(betData)!.AsObject();
-            int debit = int.Parse(betDataJson["debit"]!.ToString());
-
-            if (!_mongoDBCRUDController.UserHasFunds(eventId, userId!, debit)) return StatusCode(409, "Insufficient Funds");
-
-            return (_redisCRUDController.SaveBet(gameId, betData) && _mongoDBCRUDController.TakeBetMoney(eventId, userId!, debit))? StatusCode(200) : StatusCode(500, "Database Error");
+            schemaResponse.EnsureSuccessStatusCode();
+            var schema = JsonNode.Parse(await schemaResponse.Content.ReadAsStringAsync())!.AsObject();
+            return StatusCode(200, schema);
 
         }
         catch (HttpRequestException e)
@@ -215,26 +215,87 @@ public class UserHTTPController : ControllerBase
             }
             else
             {
-                Console.WriteLine(e + "\n" + statusCode);
                 return StatusCode(statusCode);
             }
         }
-        catch (Exception e)
+        catch
         {
-            Console.WriteLine(e);
             return StatusCode(500);
-
 
         }
     }
 
-    [HttpGet]
-    [Authorize]
-    [Route("/validate")]
-    public async Task<IActionResult> IsSignedIn()
-    {
-        return StatusCode(200, "ok");
-    }
+
+        [HttpPost]
+        [Authorize]
+        [Route("/bet/{eventId}/{gameId}")]
+        public async Task<IActionResult> PlaceBet(string eventId, string gameId)
+        {
+            try
+            {
+                var userId = User.FindFirstValue("sub");
+                if (!_mongoDBCRUDController.IsUserRegistered(userId!, eventId)) return StatusCode(403, "User Not Registered to Event Game is Part Of");
+
+                if (!_redisCRUDController.IsOpen(gameId)) return StatusCode(409, "Game not open for bets");
+
+                var gameType = _mongoDBCRUDController.GetGameTypeFromEventAndGameIDs(eventId, gameId);
+                if (gameType == null) return StatusCode(404, "Event Or Game Not Found");
+                var reqBody = new StreamContent(Request.Body);
+
+                if (!string.IsNullOrEmpty(Request.ContentType)) reqBody.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+                var reqBodyJson = await new StreamReader(reqBody.ReadAsStream()).ReadToEndAsync();
+
+                var url = await GetURL(gameType, "/bet");
+
+                var gameData = _redisCRUDController.GetGameData(gameId).ToJsonString();
+
+                var body = ParseBodyAndAppend(reqBodyJson, "gameData", gameData);
+                body["userId"] = userId;
+                Console.WriteLine(body);
+                var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
+
+                var response = await _httpClient.PostAsync(url, bodyContext);
+                response.EnsureSuccessStatusCode();
+                var betData = await response.Content.ReadAsStringAsync();
+
+                var betDataJson = JsonNode.Parse(betData)!.AsObject();
+                int debit = int.Parse(betDataJson["debit"]!.ToString());
+
+                if (!_mongoDBCRUDController.UserHasFunds(eventId, userId!, debit)) return StatusCode(409, "Insufficient Funds");
+
+                return (_redisCRUDController.SaveBet(gameId, betData) && _mongoDBCRUDController.TakeBetMoney(eventId, userId!, debit)) ? StatusCode(200) : StatusCode(500, "Database Error");
+
+            }
+            catch (HttpRequestException e)
+            {
+                Console.WriteLine(e);
+                int statusCode = (int)e.StatusCode!;
+                if (statusCode >= 500)
+                {
+                    return StatusCode(502, "Upstream Service Error");
+                }
+                else
+                {
+                    Console.WriteLine(e + "\n" + statusCode);
+                    return StatusCode(statusCode);
+                }
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                return StatusCode(500);
+
+
+            }
+        }
+
+        [HttpGet]
+        [Authorize]
+        [Route("/validate")]
+        public async Task<IActionResult> IsSignedIn()
+        {
+            return StatusCode(200, new { message = "ok"});
+        }
 
     private async Task<string> GetURL(string gameType, string endpoint)
     {
@@ -260,11 +321,17 @@ public class UserHTTPController : ControllerBase
         }
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Test()
+    {
+        return StatusCode(200);
+    }
+
     private JsonObject ParseBodyAndAppend(string originalBody, string newKey, JsonDocument newData)
     {
         return ParseBodyAndAppend(originalBody, newKey, newData.RootElement.GetRawText());
     }
-    
+
     private JsonObject ParseBodyAndAppend(string originalBody, string newKey, string newData)
     {
         try

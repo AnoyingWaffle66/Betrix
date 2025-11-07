@@ -28,7 +28,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
         options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
     });
-    
+
 builder.Services.AddAutoMapper(typeof(Program));
 
 builder.Services.AddCors(options =>
@@ -43,7 +43,7 @@ builder.Services.AddCors(options =>
 });
 
 
-builder.Services.AddHealthChecks(); 
+builder.Services.AddHealthChecks();
 
 // JWT Aut
 builder.Services.AddAuthentication(options =>

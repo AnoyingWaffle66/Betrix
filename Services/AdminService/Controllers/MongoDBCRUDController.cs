@@ -52,7 +52,7 @@ public class MongoDBCRUDController
         var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
         return _events.CountDocuments(filter) == 1;
     }
-    
+
     public bool CloseEvent(string eventId)
     {
         var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
@@ -60,7 +60,7 @@ public class MongoDBCRUDController
         var results = _events.UpdateOne(filter, update);
         return (results.MatchedCount == 0 || results.ModifiedCount == 0) ? false : true;
     }
-    
+
     public bool IsEventOpen(string eventId)
     {
         var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
@@ -104,24 +104,33 @@ public class MongoDBCRUDController
         return _events.Find(filter).ToBsonDocument();
     }
 
-    public bool CreateGame(BsonDocument gameData, string eventId, string gameId, string gameType)
+    public bool CreateGame(BsonDocument gameData, string eventId, string gameId, string gameType, string name, string description, string rules)
     {
 
-        var doc = new BsonDocument()
+        var gameDoc = new BsonDocument()
             {
                 {"game_id", gameId},
                 {"game_type", gameType},
-                {"game_data", gameData}
+                {"game_data", gameData},
             };
 
+        var eventDoc = new BsonDocument()
+        {
+            { "game_id", gameId },
+            { "game_type", gameType },
+            { "game_name", name },
+            { "game_description", description },
+            { "game_rules", rules}
+        };
+
         var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
-        var update = Builders<BsonDocument>.Update.Push("games", new BsonDocument { { "game_id", gameId }, { "game_type", gameType } });
+        var update = Builders<BsonDocument>.Update.Push("games", eventDoc);
 
         try
         {
             var status = _events.UpdateOne(filter, update);
             if (status.MatchedCount == 0 && status.ModifiedCount == 0) return false;
-            _games.InsertOne(doc);
+            _games.InsertOne(gameDoc);
             return true;
 
         }

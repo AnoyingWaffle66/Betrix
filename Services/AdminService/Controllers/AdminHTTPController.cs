@@ -1,6 +1,7 @@
 namespace AdminService;
 
 using System.Net.Http.Headers;
+using System.Numerics;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
@@ -8,6 +9,7 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MongoDB.Bson;
+using MongoDB.Driver;
 
 //TODO Fix Error Handling for upstream errors
 //OOPify repeated Code
@@ -71,7 +73,7 @@ public class adminHTTPController : ControllerBase
 
         return _mongoCRUDController.CreateEvent(doc) ? StatusCode(201, new { newEventID = eventId }) : StatusCode(500, new { error = "Error Inserting New Documetn into Database" });
     }
-    
+
     [HttpPost]
     [Authorize(Roles = "admin")]
     [Route("/close-event/{eventId}")]
@@ -113,11 +115,25 @@ public class adminHTTPController : ControllerBase
 
             var fullPath = await GetURL(gameType, "/create-game");
             Console.WriteLine(fullPath.ToString());
-            var body = new StreamContent(Request.Body);
 
-            if (!string.IsNullOrEmpty(Request.ContentType)) body.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+            var reqBody = new StreamContent(Request.Body);
 
-            var gameDataResponse = await _httpClient.PostAsync(fullPath, body);
+            if (!string.IsNullOrEmpty(Request.ContentType)) reqBody.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+            var reqBodyString = await new StreamReader(reqBody.ReadAsStream()).ReadToEndAsync();
+            var bodyJson = JsonNode.Parse(reqBodyString)!.AsObject();
+
+
+            bodyJson.Remove("name", out var gameName);
+            bodyJson.Remove("description", out var gameDescription);
+            bodyJson.Remove("rules", out var gameRules);
+
+            if (gameName == null || gameDescription == null || gameRules == null) return StatusCode(400);
+
+            if (!string.IsNullOrEmpty(Request.ContentType)) reqBody.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+
+            var bodyContext = new StringContent(bodyJson!.ToString(), Encoding.UTF8, "application/json");
+
+            var gameDataResponse = await _httpClient.PostAsync(fullPath, bodyContext);
             gameDataResponse.EnsureSuccessStatusCode();
             var gameData = await gameDataResponse.Content.ReadAsStringAsync();
 
@@ -125,7 +141,7 @@ public class adminHTTPController : ControllerBase
 
             var gameId = Guid.NewGuid().ToString();
 
-            return _mongoCRUDController.CreateGame(gameDataBson, eventId, gameId, gameType) ? StatusCode(201, new { newGameId = gameId }) : StatusCode(500);
+            return _mongoCRUDController.CreateGame(gameDataBson, eventId, gameId, gameType, gameName.ToString(), gameDescription.ToString(), gameRules.ToString()) ? StatusCode(201, new { newGameId = gameId }) : StatusCode(500);
 
         }
         catch (HttpRequestException e)
@@ -249,7 +265,7 @@ public class adminHTTPController : ControllerBase
         {
             var gameType = _mongoCRUDController.GetGameTypeFromEventAndGameIDs(eventId, gameId);
             if (gameType == null) return StatusCode(404, "Event or Game not found");
-            
+
             var bets = _redisCRUDController.GetBets(gameId);
             var betsData = _redisCRUDController.GetGameData(gameId);
 
@@ -267,7 +283,7 @@ public class adminHTTPController : ControllerBase
             Console.WriteLine(body.ToString());
 
             var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
-            
+
             var gameDataResponse = await _httpClient.PostAsync(fullPath, bodyContext);
             gameDataResponse.EnsureSuccessStatusCode();
 
@@ -303,7 +319,7 @@ public class adminHTTPController : ControllerBase
             return StatusCode(500);
         }
     }
-    
+
 
     /// <summary>
     /// Gets a list of all available game types from the registration service
@@ -368,7 +384,15 @@ public class adminHTTPController : ControllerBase
             var schemaResponse = await _httpClient.GetAsync(fullPath);
 
             schemaResponse.EnsureSuccessStatusCode();
-            var schema = await schemaResponse.Content.ReadAsStringAsync();
+            var schema = JsonNode.Parse(await schemaResponse.Content.ReadAsStringAsync())!.AsObject();
+
+            if (endpoint.Equals("create-game"))
+            {
+                schema.Add("name", new JsonObject() { { "type", "string" }, { "required", true } });
+                schema.Add("description", new JsonObject() { { "type", "string" }, { "required", true } });
+                schema.Add("rules", new JsonObject() { { "type", "string" }, { "required", true } });
+            }
+
             return StatusCode(200, schema);
 
         }
@@ -415,12 +439,12 @@ public class adminHTTPController : ControllerBase
         }
 
     }
-    
+
     private JsonObject ParseBodyAndAppend(string originalBody, string newKey, JsonDocument newData)
     {
         return ParseBodyAndAppend(originalBody, newKey, newData.RootElement.GetRawText());
     }
-    
+
     private JsonObject ParseBodyAndAppend(string originalBody, string newKey, string newData)
     {
         try
@@ -437,10 +461,10 @@ public class adminHTTPController : ControllerBase
 
     public async Task<string> getHTTPReqBody(HttpRequest Request)
     {
-            var reqBodyContent = new StreamContent(Request.Body);
+        var reqBodyContent = new StreamContent(Request.Body);
 
-            if (!string.IsNullOrEmpty(Request.ContentType)) reqBodyContent.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
-            return await new StreamReader(reqBodyContent.ReadAsStream()).ReadToEndAsync();
+        if (!string.IsNullOrEmpty(Request.ContentType)) reqBodyContent.Headers.ContentType = MediaTypeHeaderValue.Parse(Request.ContentType);
+        return await new StreamReader(reqBodyContent.ReadAsStream()).ReadToEndAsync();
 
 
     }

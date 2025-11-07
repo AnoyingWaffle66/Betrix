@@ -51,7 +51,7 @@ async function validateToken(token) {
             headers: {
                 'Content-Type': 'application/json',
                 Authorization: `Bearer ${token}`,
-            },
+            }
         });
 
         return res.status === 200;

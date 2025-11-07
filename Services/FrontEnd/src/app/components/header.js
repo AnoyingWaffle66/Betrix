@@ -32,7 +32,7 @@ export default function Header() {
                     {isOnUnAuthed ? (
                         <ul className="flex space-x-6 justify-center">
                             <li>
-                                <Link href="/signin" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">Sign In</Link>
+                                <Link href="/signin" className="text-white text-xl sm:text-md hover:text-neuYellow transition duration-200">Sign In</Link>
                             </li>
                             <li>
                                 <Link href="/register" className="text-white text-xl sm:text-md hover:text-neuYellow transition duration-200">Register</Link>
@@ -44,7 +44,10 @@ export default function Header() {
                                 <Link href="/" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">Home</Link>
                             </li>
                             <li>
-                                <Link href="/events" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">My Events</Link>
+                                <Link href="/my-events" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">My Events</Link>
+                            </li>
+                            <li>
+                                <Link href="/all-events" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">All Events</Link>
                             </li>
                             <li>
                                 <button

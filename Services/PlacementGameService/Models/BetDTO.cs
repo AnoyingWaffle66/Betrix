@@ -7,6 +7,7 @@ using System.Collections.Generic;
 public class BetDTO : DTO
 {
     [Required]
+    [SchemaIgnore]
     public required string UserId { get; set; }
 
     [Required]

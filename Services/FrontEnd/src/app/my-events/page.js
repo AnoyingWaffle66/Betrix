@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from "react";
+import { useRouter } from 'next/navigation';
 import Cookies from "js-cookie";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
@@ -22,7 +23,9 @@ async function getEvents() {
     return data;
 }
 
+
 export default function events() {
+    const router = useRouter();
     const [events, setEvents] = useState(null);
 
     useEffect(() => {
@@ -33,14 +36,11 @@ export default function events() {
 
     const makeCurrentEvent = (e) => {
         var eventId = e.target.value
-        
+
         const cookieOptions = { secure: true, sameSite: 'Strict' };
-
-            Cookies.set('currentEventId', eventId, cookieOptions);
-
-
+        Cookies.set('currentEventId', eventId, cookieOptions);
+        router.push("/event");
     }
-
 
     return (
         <div>
@@ -53,7 +53,7 @@ export default function events() {
                     <div key={index} className="container flex flex-col justify-center items-start mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
                         <h2 className="text-neuYellow text-3xl">{e.name}</h2>
                         <p className="">{e.description}</p>
-                        <button className="text-black bg-neuYellow py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={e.event_id} onClick={makeCurrentEvent}>Make Current Event</button>
+                        <button className="text-black bg-neuYellow py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={e.event_id} onClick={makeCurrentEvent}>Go To event</button>
                     </div>
                 ))}
 

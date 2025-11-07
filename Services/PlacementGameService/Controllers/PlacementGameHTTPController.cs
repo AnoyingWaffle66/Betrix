@@ -24,7 +24,7 @@ public class PlacementGameHTTPController : ControllerBase
     }
 
     [HttpGet]
-    [Route("/{endpoint}")]
+    [Route("/schema/{endpoint}")]
     public async Task<IActionResult> GetEndpointSchema(string endpoint)
     {
         Type dto = endpoint switch
@@ -32,7 +32,7 @@ public class PlacementGameHTTPController : ControllerBase
             "create-game" => typeof(PlacementGameDTO),
             "open-bets" => typeof(OpenBetsDTO),
             "verify-payout" => typeof(PayoutDTO),
-            "bets" => typeof(BetDTO),
+            "bet" => typeof(BetDTO),
             _ => null!
         };
         if (dto == null) return StatusCode(404, "Endpoint Not Found");
