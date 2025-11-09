@@ -201,7 +201,7 @@ public class UserHTTPController : ControllerBase
             var schemaResponse = await _httpClient.GetAsync(fullPath);
 
             schemaResponse.EnsureSuccessStatusCode();
-            var schema = JsonNode.Parse(await schemaResponse.Content.ReadAsStringAsync())!.AsObject();
+            var schema = JsonNode.Parse(await schemaResponse.Content.ReadAsStringAsync())!.AsArray();
             return StatusCode(200, schema);
 
         }
@@ -218,8 +218,9 @@ public class UserHTTPController : ControllerBase
                 return StatusCode(statusCode);
             }
         }
-        catch
+        catch (Exception e)
         {
+            Console.WriteLine(e);
             return StatusCode(500);
 
         }

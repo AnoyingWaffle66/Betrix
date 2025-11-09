@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 public abstract class DTO
@@ -16,7 +17,7 @@ public abstract class DTO
 
         if (!typeof(DTO).IsAssignableFrom(classType)) throw new ArgumentException($"{classType} Must Inharet DTO");
 
-        var dict = new Dictionary<string, object>();
+        var dict = new JsonArray();
 
         foreach (var val in classType.GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
@@ -25,11 +26,12 @@ public abstract class DTO
             var type = GetJsonType(val);
             var required = val.GetCustomAttribute<RequiredAttribute>() == null ? false : true;
 
-            dict[name!] = new
+            dict.Add(new JsonObject()
             {
-                type,
-                required
-            };
+                {"field", name},
+                {"type", type},
+                {"required", required}
+            });
 
 
         }
