@@ -1,3 +1,3 @@
 export default function testpage(){
-    return (<h1>fuck</h1>)
+    return (<h1></h1>)
 }
