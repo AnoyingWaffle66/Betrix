@@ -380,7 +380,7 @@ public class adminHTTPController : ControllerBase
     {
         try
         {
-            var fullPath = await GetURL(gameType, endpoint);
+            var fullPath = await GetURL(gameType, "/schema/" + endpoint);
             var schemaResponse = await _httpClient.GetAsync(fullPath);
 
             schemaResponse.EnsureSuccessStatusCode();
@@ -388,9 +388,9 @@ public class adminHTTPController : ControllerBase
 
             if (endpoint.Equals("create-game"))
             {
-                schema.Add(new JsonObject() { { "field", "name" }, { "type", "string" }, { "required", true } });
-                schema.Add(new JsonObject() { { "field", "descriptiong" }, { "type", "string" }, { "required", true } });
-                schema.Add(new JsonObject() { { "field", "rules" }, { "type", "string" }, { "required", true } });
+                schema.Add(new JsonObject() { { "displayName", "Name"}, { "field", "name" }, { "type", "string" }, { "required", true } });
+                schema.Add(new JsonObject() { { "displayName", "Description"}, { "field", "description" }, { "type", "string" }, { "required", true } });
+                schema.Add(new JsonObject() { { "displayName", "Rules"}, { "field", "rules" }, { "type", "string" }, { "required", true } });
             }
 
             return StatusCode(200, schema);

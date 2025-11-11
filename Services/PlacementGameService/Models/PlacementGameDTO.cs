@@ -9,9 +9,13 @@ using System.Text.Json.Serialization;
 public class PlacementGameDTO : DTO, IValidatableObject
 {
     [Required]
+    [DisplayName("Minimum Options")]
+    [Placeholder("1")]
     public required int MinOptions { get; set; }
 
     [Required]
+    [DisplayName("Maximum Options Options")]
+    [Placeholder("5")]
     public required int MaxOptions { get; set; }
     
     [Required]
@@ -21,6 +25,8 @@ public class PlacementGameDTO : DTO, IValidatableObject
 
     [Required]
     [JsonPropertyName("PlacementMultipliers")]
+    [DisplayName("Placement Multipliers (placement, multiplier)")]
+    [Placeholder("{\"1\":1, \"2\":0.5, \"3\":0}")]
     [ExpectedKey(typeof(int))]
     public Dictionary<string, double> PlacementMultipliersJson
     {

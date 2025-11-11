@@ -1,5 +1,6 @@
 ﻿namespace UserService;
 
+using System.Data.Common;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using MongoDB.Bson;
@@ -172,25 +173,41 @@ public class MongoDBCRUDController
         return JsonDocument.Parse(data.ToJson());
     }
 
-    public JsonDocument GetGameDataById(string gameId)
+    public JsonDocument GetGameDataById(string eventId, string gameId)
     {
-        var filter = Builders<BsonDocument>.Filter.Eq("game_id", gameId);
-        var projection = Builders<BsonDocument>.Projection.Include("game_data.$");
-        var data = _games.Find(filter).Project(projection).FirstOrDefault();
+        var filterBuilder = Builders<BsonDocument>.Filter;
+        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("games.game_id", gameId));
 
-        if (data != null && data.Contains("game_data"))
+        var projection = new BsonDocument
         {
-            var gameData = data.GetValue("game_data");
-            if (gameData.IsBsonDocument)
-            {
-                return JsonDocument.Parse(gameData.AsBsonDocument.ToJson());
+            {"_id", 0 },
+            {"games", new BsonDocument("$elemMatch", new BsonDocument("game_id", gameId))}
+        };
 
-            }
-            return JsonDocument.Parse(gameData.ToJson());
-        }
-        return null!;
+        var dataBson = _events.Find(filter).Project(projection).FirstOrDefault();
+        if (dataBson == null) return null!;
+        var gameBson = dataBson["games"][0];
+        Console.WriteLine(gameBson);
 
+        var data = new
+        {
+            name = gameBson["game_name"].AsString,
+            description = gameBson["game_description"].AsString,
+            rules = gameBson["game_rules"].AsString
+        };
+
+        return JsonDocument.Parse(data.ToJson());
     }
+
+    public bool IsGameInEvent(string eventId, string gameId)
+    {
+        var filterBuilder = Builders<BsonDocument>.Filter;
+        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("games.game_id", gameId));
+
+        var data = _events.Find(filter).FirstOrDefault();
+        return data != null;
+    }
+
 
     public string GetGameTypeFromEventAndGameIDs(string eventId, string gameId)
     {

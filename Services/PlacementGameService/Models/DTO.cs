@@ -23,14 +23,18 @@ public abstract class DTO
         {
             if (val.GetCustomAttribute<SchemaIgnoreAttribute>() != null || val.GetCustomAttribute<JsonIgnoreAttribute>() != null) continue;
             var name = val.GetCustomAttribute<JsonPropertyNameAttribute>() != null ? val.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name : val.Name;
+            var displayName = (val.GetCustomAttribute<DisplayNameAttribute>() == null) ? name : val.GetCustomAttribute<DisplayNameAttribute>()!.DisplayName;
             var type = GetJsonType(val);
             var required = val.GetCustomAttribute<RequiredAttribute>() == null ? false : true;
+            var placeholder = (val.GetCustomAttribute<PlaceholderAttribute>() == null) ? "" : val.GetCustomAttribute<PlaceholderAttribute>()!.Placeholder;
 
             dict.Add(new JsonObject()
             {
+                {"displayName", displayName},
                 {"field", name},
                 {"type", type},
-                {"required", required}
+                {"required", required},
+                {"placeholder", placeholder}
             });
 
 
@@ -71,7 +75,7 @@ public abstract class DTO
         var key = expectedKeyAttribute == null ? types[0].ToString() : GetNameFromType(expectedKeyAttribute.KeyType);
         var value = GetNameFromType(types[1]);
 
-        string JsonType = $"key-value pair ({key}, {value})";
+        string JsonType = $"key-value pairs ({key}, {value})";
         return JsonType;
     }
 

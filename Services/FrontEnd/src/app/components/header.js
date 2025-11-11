@@ -4,7 +4,6 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { handleLogout } from '/hooks/useAuth';
-import Cookies from "js-cookie";
 
 export default function Header() {
     const router = useRouter();

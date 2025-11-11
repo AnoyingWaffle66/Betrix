@@ -9,6 +9,7 @@ public class OpenBetsDTO : DTO
     public required PlacementGameDTO GameData { get; set; }
     
     [Required]
+    [Placeholder("foo, bar, john")]
     public required ICollection<string> Options { get; set; }
     
     [SchemaIgnore]

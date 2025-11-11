@@ -11,9 +11,11 @@ public class BetDTO : DTO
     public required string UserId { get; set; }
 
     [Required]
+    [Placeholder("foo")]
     public required string Choice { get; set; }
     
     [Required]
+    [Placeholder("10")]
     public required int Amount { get; set; }
 
     [SchemaIgnore]

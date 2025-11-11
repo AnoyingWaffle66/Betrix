@@ -12,6 +12,7 @@ public class PayoutCalcDTO : DTO
 
     [Required]
     [SchemaIgnore]
+    [DisplayName("Game Results")]
     public required JsonElement GameResults { get; set; }
 
     [Required]

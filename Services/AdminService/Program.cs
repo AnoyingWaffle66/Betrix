@@ -32,6 +32,18 @@ builder.Services.AddSingleton<MongoDBCRUDController>();
 builder.Services.AddSingleton<RedisCRUDController>();
 builder.Services.AddSingleton<MessageProducer>();
 
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowNginX", policy =>
+    {
+        policy.WithOrigins("http://localhost:80", "http://localhost:8080")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowAnyOrigin();
+    });
+});
+
 // JWT Auth
 builder.Services.AddAuthentication(options =>
 {
@@ -62,14 +74,14 @@ builder.Services.AddAuthorization();
 
 
 var app = builder.Build();
+app.UseCors("AllowNginX");
 
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapOpenApi("/api-schema");
 
 app.MapControllers();
 
 app.MapHealthChecks("/health");
 
-app.Run();
+app.Run();;

@@ -48,7 +48,7 @@ public class PlacementGameHTTPController : ControllerBase
         var gameData = JsonDocument.Parse(JsonSerializer.Serialize(game));
         return StatusCode(200, gameData);
     }
-    
+
     [HttpPost]
     [Route("/open-bets")]
     public async Task<IActionResult> OpenBets([FromBody] OpenBetsDTO openData)
@@ -92,7 +92,14 @@ public class PlacementGameHTTPController : ControllerBase
         {
             if (placements.ContainsKey(bet.Option))
             {
-                winners.Add(bet.UserId, bet.Amount * payoutData.GameData.PlacementMultipliers[placements[bet.Option]]);
+                if (winners.ContainsKey(bet.UserId))
+                {
+                    winners[bet.UserId] = winners[bet.UserId] + bet.Amount * payoutData.GameData.PlacementMultipliers[placements[bet.Option]];
+                }
+                else
+                {
+                    winners.Add(bet.UserId, bet.Amount * payoutData.GameData.PlacementMultipliers[placements[bet.Option]]);
+                }
             }
         }
 

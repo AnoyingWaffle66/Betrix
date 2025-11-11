@@ -188,6 +188,20 @@ public class UserHTTPController : ControllerBase
     }
 
     [HttpGet]
+    [Route("/game/{eventId}/{gameId}")]
+    public async Task<IActionResult> GetGameInfo(string eventId, string gameId)
+    {
+        var userId = User.FindFirstValue("sub");
+        if (userId == null) return StatusCode(400, "Invalid JWT");
+        if (!_mongoDBCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
+        if (!_mongoDBCRUDController.IsUserRegistered(userId, eventId)) return StatusCode(401);
+        if (!_mongoDBCRUDController.IsGameInEvent(eventId, gameId)) return StatusCode(404);
+        var data = _mongoDBCRUDController.GetGameDataById(eventId, gameId);
+        return StatusCode(200, data);
+
+    }
+
+    [HttpGet]
     [Authorize]
     [Route("bet-schema/{eventId}/{gameId}")]
     public async Task<IActionResult> GetBetSchema(string eventId, string gameId)
