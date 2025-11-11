@@ -17,7 +17,7 @@ async function getGames() {
         .find(c => c.startsWith('currentEventId'))
         ?.split("=")[1];
 
-    var url = new URL(`/user/games/${event}`, BACKEND_URL);
+    const url = `${BACKEND_URL}/games/${event}`
     const res = await fetch(url, {
         method: "GET",
         headers: {
@@ -44,7 +44,7 @@ async function getGameData() {
         .find(c => c.startsWith('currentEventId'))
         ?.split("=")[1];
 
-    var url = new URL(`/user/my-event-data/${event}`, BACKEND_URL);
+    const url = `${BACKEND_URL}/my-event-data/${event}`
     const res = await fetch(url, {
         method: "GET",
         headers: {

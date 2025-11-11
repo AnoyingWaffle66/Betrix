@@ -108,8 +108,6 @@ export default function formGenerator({ schema, formTitle, actionURL, finalActio
                     console.log(err);
                 }
 
-                var url = new URL(actionURL, BACKEND_URL);
-                console.log(url);
 
             }
         }
@@ -119,13 +117,10 @@ export default function formGenerator({ schema, formTitle, actionURL, finalActio
             .find(c => c.startsWith('jwt='))
             ?.split('=')[1];
 
-        var url = new URL(actionURL, BACKEND_URL);
-        console.log(url);
-        const body = { ...formData }
-        console.log(JSON.stringify(body));
 
+        const body = { ...formData }
         try {
-            var res = await fetch(url, {
+            var res = await fetch(actionURL, {
                 method: "POST",
                 headers: {
                     'Authorization': `Bearer ${token}`,

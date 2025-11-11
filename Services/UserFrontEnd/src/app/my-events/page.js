@@ -12,7 +12,7 @@ async function getEvents() {
         .find(c => c.startsWith('jwt='))
         ?.split('=')[1];
 
-    var url = new URL("/user/my-events", BACKEND_URL);
+    const url = `${BACKEND_URL}/my-events`
     const res = await fetch(url, {
         method: "GET",
         headers: {

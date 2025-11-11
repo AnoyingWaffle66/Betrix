@@ -1,7 +1,9 @@
 namespace AdminService;
 
+using System.Diagnostics.Contracts;
 using System.Net.Http.Headers;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
@@ -388,9 +390,9 @@ public class adminHTTPController : ControllerBase
 
             if (endpoint.Equals("create-game"))
             {
-                schema.Add(new JsonObject() { { "displayName", "Name"}, { "field", "name" }, { "type", "string" }, { "required", true } });
-                schema.Add(new JsonObject() { { "displayName", "Description"}, { "field", "description" }, { "type", "string" }, { "required", true } });
-                schema.Add(new JsonObject() { { "displayName", "Rules"}, { "field", "rules" }, { "type", "string" }, { "required", true } });
+                schema.Add(new JsonObject() { { "displayName", "Name" }, { "field", "name" }, { "type", "string" }, { "required", true } });
+                schema.Add(new JsonObject() { { "displayName", "Description" }, { "field", "description" }, { "type", "string" }, { "required", true } });
+                schema.Add(new JsonObject() { { "displayName", "Rules" }, { "field", "rules" }, { "type", "string" }, { "required", true } });
             }
 
             return StatusCode(200, schema);
@@ -413,6 +415,14 @@ public class adminHTTPController : ControllerBase
         {
             return StatusCode(500);
         }
+    }
+
+    [HttpGet]
+    [Authorize(Roles = "admin")]
+    [Route("/validate")]
+    public async Task<IActionResult> ValidateAuth()
+    {
+        return StatusCode(200);
     }
 
     private async Task<string> GetURL(string gameType, string endpoint)

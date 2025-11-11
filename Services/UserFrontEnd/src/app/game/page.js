@@ -17,7 +17,7 @@ async function getGame(gameId, gameType) {
         .find(c => c.startsWith('currentEventId'))
         ?.split("=")[1];
 
-    const schemaUrl = new URL(`user/bet-schema/${event}/${gameId}`, BACKEND_URL);
+    const schemaUrl = `${BACKEND_URL}/bet-schema/${event}/${gameId}`
     const schemaRes = await fetch(schemaUrl, {
         method: "GET",
         headers: {
@@ -28,7 +28,7 @@ async function getGame(gameId, gameType) {
 
     if (!schemaRes.ok) return null;
 
-    const gameUrl = new URL(`/user/game/${event}/${gameId}`, BACKEND_URL);
+    const gameUrl = `${BACKEND_URL}/game/${event}/${gameId}`
     const gameDataRes = await fetch(gameUrl, {
         method: "GET",
         headers: {
@@ -39,14 +39,13 @@ async function getGame(gameId, gameType) {
 
     const schema = await schemaRes.json();
     const gameData = await gameDataRes.json();
-    const actionURL = new URL(`/user/bet/${event}/${gameId}`, BACKEND_URL);
+    const actionURL = `${BACKEND_URL}/bet/${event}/${gameId}`
 
     return [gameData, schema, actionURL];
 }
 
 export default function Game() {
     const router = useRouter();
-    //const searchParams = useSearchParams();
     var searchParams;
     const [gameData, setGameData] = useState(null);
 

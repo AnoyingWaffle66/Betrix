@@ -24,7 +24,7 @@ export default function signin() {
         }
 
         try {
-            var url = new URL("/user/signin", BACKEND_URL);
+            const url = `${BACKEND_URL}/signin`
             const response = await fetch(url, {
                 method: 'POST',
                 headers: {

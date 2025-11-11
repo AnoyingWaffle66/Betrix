@@ -44,7 +44,7 @@ export function useAuth() {
 }
 
 async function validateToken(token) {
-    const url = new URL("/user/validate", BACKEND_URL);
+    const url = `${BACKEND_URL}/validate`
     try {
         const res = await fetch(url, {
             method: 'GET',

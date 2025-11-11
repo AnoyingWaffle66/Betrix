@@ -59,7 +59,7 @@ export default function RegisterPage() {
         }
 
         try {
-            var url = new URL("/user/register", BACKEND_URL);
+            const url = `${BACKEND_URL}/register`
             const response = await fetch(url, {
                 method: 'POST',
                 headers: {
