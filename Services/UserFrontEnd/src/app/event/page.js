@@ -67,7 +67,7 @@ async function getAllData() {
     return [games, userData];
 }
 
-export default function games() {
+export default function event() {
     const router = useRouter();
     const [allData, setData] = useState(null);
 

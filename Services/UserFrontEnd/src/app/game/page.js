@@ -1,13 +1,12 @@
 'use client'
 
-import { useEffect, userEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useSearchParams } from "next/navigation";
-import FormGenerator from "../components/formGenerator"
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import FormGenerator from "../components/formGenerator";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
-async function getGame(gameType, gameId) {
+async function getGame(gameId, gameType) {
     const token = document.cookie
         .split('; ')
         .find(c => c.startsWith('jwt='))
@@ -18,7 +17,7 @@ async function getGame(gameType, gameId) {
         .find(c => c.startsWith('currentEventId'))
         ?.split("=")[1];
 
-    var schemaUrl = new URL(`user/bet-schema/${event}/${gameId}`, BACKEND_URL);
+    const schemaUrl = new URL(`user/bet-schema/${event}/${gameId}`, BACKEND_URL);
     const schemaRes = await fetch(schemaUrl, {
         method: "GET",
         headers: {
@@ -27,11 +26,9 @@ async function getGame(gameType, gameId) {
         }
     });
 
-    if (schemaRes.status < 200 || schemaRes.status > 299) {
-        router.push("/my-events");
-    }
+    if (!schemaRes.ok) return null;
 
-    var gameUrl = new URL(`/user/game/${event}/${gameId}`, BACKEND_URL);
+    const gameUrl = new URL(`/user/game/${event}/${gameId}`, BACKEND_URL);
     const gameDataRes = await fetch(gameUrl, {
         method: "GET",
         headers: {
@@ -40,50 +37,63 @@ async function getGame(gameType, gameId) {
         }
     });
 
-    var schema = (schemaRes.status === 200) ? await schemaRes.json() : 404;
-    var gameData = (gameDataRes.status === 200) ? await gameDataRes.json() : 404;
-
-    var actionURL = new URL(`/user/bet/${event}/${gameId}`, BACKEND_URL);
+    const schema = await schemaRes.json();
+    const gameData = await gameDataRes.json();
+    const actionURL = new URL(`/user/bet/${event}/${gameId}`, BACKEND_URL);
 
     return [gameData, schema, actionURL];
 }
 
-
-export default function game() {
+export default function Game() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const gameId = searchParams.get("gameId");
-    const gameType = searchParams.get("gameType");
     const [gameData, setGameData] = useState(null);
 
     useEffect(() => {
-        getGame(gameType, gameId).then(setGameData).catch(console.error);
-    }, [])
+        const gameId = searchParams.get("gameId");
+        const gameType = searchParams.get("gameType");
 
-    if (!gameType || !gameId) router.push("/my-events");
+        // Redirect if missing params
+        if (!gameId || !gameType) {
+            router.push("/my-events");
+            return;
+        }
 
-    if (!gameData) return <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl my-10">Loading...</h1>
+        getGame(gameId, gameType)
+            .then(data => {
+                if (!data) router.push("/my-events"); // fallback if fetch fails
+                else setGameData(data);
+            })
+            .catch(err => {
+                console.error(err);
+                router.push("/my-events"); // fallback on error
+            });
+    }, [searchParams, router]);
 
-    const finalAction = (e) => {
-        window.location.reload();
-
+    if (!gameData) {
+        return (
+            <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl my-10">
+                Loading...
+            </h1>
+        );
     }
 
+    const finalAction = () => window.location.reload();
 
     return (
         <div className="space-y-6">
             <div>
                 <span className="flex justify-center items-center m-10">
-                    <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Game Data</h1>
+                    <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">
+                        Game Data
+                    </h1>
                 </span>
                 <div className="container flex flex-col justify-center items-center mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
                     <h2 className="text-neuYellow text-3xl">{gameData[0].name.toUpperCase()}</h2>
                     <h3 className="text-white text-xl">{gameData[0].description}</h3>
                     <h3 className="text-white text-xl self-start my-2">Rules:</h3>
                     <h4 className="text-white text-lg">{gameData[0].rules}</h4>
-
                 </div>
-
             </div>
 
             <div className="container flex flex-col justify-center items-center mx-auto space-y-5">
@@ -96,7 +106,6 @@ export default function game() {
                     />
                 </div>
             </div>
-
         </div>
-    )
+    );
 }

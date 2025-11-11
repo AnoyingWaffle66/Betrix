@@ -92,7 +92,7 @@ export default function RegisterPage() {
     };
 
     return (
-        <div className="flex justify-center items-center min-h-screen">
+        <div className="flex justify-center items-center my-10">
             <div className="bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
                 <div className="text-center">
                     <h2 className="text-3xl font-bold text-neuYellow mb-4">Register</h2>
