@@ -46,14 +46,17 @@ async function getGame(gameId, gameType) {
 
 export default function Game() {
     const router = useRouter();
-    const searchParams = useSearchParams();
+    //const searchParams = useSearchParams();
+    var searchParams;
     const [gameData, setGameData] = useState(null);
 
+
     useEffect(() => {
+        searchParams = new URLSearchParams(window.location.search);
         const gameId = searchParams.get("gameId");
         const gameType = searchParams.get("gameType");
 
-        // Redirect if missing params
+
         if (!gameId || !gameType) {
             router.push("/my-events");
             return;
@@ -61,12 +64,12 @@ export default function Game() {
 
         getGame(gameId, gameType)
             .then(data => {
-                if (!data) router.push("/my-events"); // fallback if fetch fails
+                if (!data) router.push("/my-events");
                 else setGameData(data);
             })
             .catch(err => {
                 console.error(err);
-                router.push("/my-events"); // fallback on error
+                router.push("/my-events");
             });
     }, [searchParams, router]);
 
