@@ -9,8 +9,23 @@ public class OpenBetsDTO : DTO
     public required PlacementGameDTO GameData { get; set; }
     
     [Required]
+    [SchemaIgnore]
+    [JsonIgnore]
+    public ICollection<string> Options { get; set; } = new List<string>();
+    
+    [JsonPropertyName("Options")]
     [Placeholder("foo, bar, john")]
-    public required ICollection<string> Options { get; set; }
+    public string OptionsString
+    {
+        get
+        {
+            return string.Join(", ", Options);
+        }
+        set
+        {
+            Options = value.Split(", ").ToList<string>();
+        }
+    }
     
     [SchemaIgnore]
     public ICollection<string> CurrentOptions { get; set; } = new List<string>();

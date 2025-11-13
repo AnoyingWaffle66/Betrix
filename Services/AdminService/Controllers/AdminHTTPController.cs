@@ -10,6 +10,7 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.OpenApi.Validations;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -128,7 +129,7 @@ public class adminHTTPController : ControllerBase
         return StatusCode(200, data);
     }
 
-    
+
 
     /// <summary>
     /// Creates a new Event for the admin who created the event
@@ -296,7 +297,8 @@ public class adminHTTPController : ControllerBase
             var content = await gameDataResponse.Content.ReadAsStringAsync();
             var gameData = JsonNode.Parse(content)!.AsObject();
 
-            return _redisCRUDController.CreateBetsData(gameId, gameData) ? StatusCode(200) : StatusCode(500);
+            if (!_redisCRUDController.CreateBetsData(gameId, gameData)) return StatusCode(500);
+            return _mongoCRUDController.OpenBets(eventId, gameId) ? StatusCode(200) : StatusCode(500);
 
         }
         catch (HttpRequestException e)
@@ -327,12 +329,13 @@ public class adminHTTPController : ControllerBase
     /// <param name="gameId">Id of the game to close</param>
     /// <returns>Status Code and message accurate the outcome of the request</returns>
     [Authorize(Roles = "admin")]
-    [HttpPatch]
-    [Route("/close-bets/{gameId}")]
-    public async Task<IActionResult> CloseBets(string gameId)
+    [HttpPost]
+    [Route("/close-bets/{eventId}/{gameId}")]
+    public async Task<IActionResult> CloseBets(string eventId, string gameId)
     {
         if (!_redisCRUDController.DoesExist(gameId)) return StatusCode(404, "No Open Bets Data Exists For Given Game");
-        return _redisCRUDController.CloseBets(gameId) ? StatusCode(200) : StatusCode(500);
+        if (!_redisCRUDController.CloseBets(gameId)) StatusCode(500);
+        return _mongoCRUDController.CloseBets(eventId, gameId)? StatusCode(200) : StatusCode(500);
     }
 
     /// <summary>
@@ -454,6 +457,20 @@ public class adminHTTPController : ControllerBase
         return StatusCode(200, games);
     }
 
+    [HttpGet]
+    [Authorize(Roles = "admin")]
+    [Route("/game/{eventId}/{gameId}")]
+    public async Task<IActionResult> GetGameData(string eventId, string gameId)
+    {
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) return StatusCode(400, "Invalid JWT");
+        if (!_mongoCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
+        if (!_mongoCRUDController.IsAdminForEvent(eventId, adminId)) return StatusCode(401);
+        if (!_mongoCRUDController.IsGameInEvent(eventId, gameId)) return StatusCode(404);
+        var data = _mongoCRUDController.GetAdminGameDataById(eventId, gameId);
+        return StatusCode(200, data);
+    }
+
     /// <summary>
     /// Gets the Schema for the POST body schema for the given endpoint
     /// </summary>
@@ -462,6 +479,7 @@ public class adminHTTPController : ControllerBase
     /// <returns>Status Code and message accurate the outcome of the request</returns>
     private async Task<IActionResult> GetPostSchema(string gameType, string endpoint)
     {
+        if (endpoint == "close-bets") return StatusCode(200, JsonNode.Parse("[]")!.AsArray());
         try
         {
             var fullPath = await GetURL(gameType, "/schema/" + endpoint);

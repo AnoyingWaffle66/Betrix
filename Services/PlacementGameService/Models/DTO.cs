@@ -72,7 +72,7 @@ public abstract class DTO
         var types = propInfo.PropertyType.GetGenericArguments();
 
 
-        var key = expectedKeyAttribute == null ? types[0].ToString() : GetNameFromType(expectedKeyAttribute.KeyType);
+        var key = expectedKeyAttribute == null ? GetNameFromType(types[0]) : GetNameFromType(expectedKeyAttribute.KeyType);
         var value = GetNameFromType(types[1]);
 
         string JsonType = $"key-value pairs ({key}, {value})";

@@ -34,7 +34,7 @@ public class PayoutDTO : DTO
 
 
     [Required]
-    [SchemaIgnore]
+    [Placeholder("{\"foo\":1, \"bar\":2}")]
     public required Dictionary<string, int> Placements { get; set; }
 
 }

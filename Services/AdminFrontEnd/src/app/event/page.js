@@ -75,6 +75,12 @@ export default function event() {
         var value = e.target.value;
         router.push(value);
     }
+    
+    const closeEvent = (e) => {
+        if (confirm("ARE YOU SURE YOU WANT TO DELETE EVENT")){
+            console.log("DELETED");
+        }
+    }
 
     useEffect(() => {
         getAllData().then(setData).catch(console.error);
@@ -82,7 +88,10 @@ export default function event() {
 
     const goToGame = (e) => {
         var [gameId, gameType] = e.target.value.split(':');
-        router.push(`/game?gameId=${gameId}&gameType=${gameType}`);
+        const cookieOptions = { secure: true, sameSite: 'Strict' };
+        Cookies.set('currentGameId', gameId, cookieOptions);
+        Cookies.set('currentGameType', gameType, cookieOptions);
+        router.push("/game")
     }
 
     if (!allData) return <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl my-10">Loading...</h1>
@@ -138,6 +147,7 @@ export default function event() {
 
             <div className="container flex flex-col justify-center items-center mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
                 <button className="bg-neuYellow py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-game" onClick={redirect}>Add Game</button>
+                <button className="bg-red-600 py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" onClick={closeEvent}>Close Event</button>
             </div>
 
             <span className="flex justify-center items-center m-10">

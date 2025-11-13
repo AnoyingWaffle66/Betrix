@@ -26,7 +26,7 @@ const redisClient = redis.createClient({
 redisClient.on('error', err => console.log("Redis Error", err));
 
 //MongoDB
-const { MongoClient, ServerApiVersion} = require('mongodb');
+const { MongoClient, ServerApiVersion } = require('mongodb');
 const uri = `mongodb://${env.MONGODB_USER}:${env.MONGODB_PASSWORD}@mongodb:27017/?authSource=admin`;
 console.log(uri);
 const mongoClient = new MongoClient(uri)
@@ -51,28 +51,37 @@ async function run() {
 async function payout(msg) {
     console.log(msg);
     var baseUrl = await getPayoutUrl(msg.gameType);
-    var body = {
-        "gameData": msg.gameData,
-        "gameBetsData": msg.gameBetsData,
-        "gameResults": msg.gameResults,
-        "bets": msg.bets
-    }
-    const url = new URL("/payout", baseUrl).toString();
-    var response = await fetch(url, {
-        "method": "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        "body": JSON.stringify(body)
-    })
+    if (msg.bets.length != 0) {
+        var body = {
+            "gameData": msg.gameData,
+            "gameBetsData": msg.gameBetsData,
+            "gameResults": msg.gameResults,
+            "bets": msg.bets
+        }
+        console.log(body);
 
-    if (response.ok) {
-        var bets = await response.json();
-        await updateUsers(bets, msg.eventId);
-        await clearRedis(msg.gameId);
+        const url = new URL("/payout", baseUrl).toString();
+        var response = await fetch(url, {
+            "method": "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            "body": JSON.stringify(body)
+        })
 
+        if (response.ok) {
+            var bets = await response.json();
+            await updateUsers(bets, msg.eventId);
+            await closeBets(msg.eventId, msg.gameId);
+            await clearRedis(msg.gameId);
+
+        } else {
+            console.log(response.status + "\n" + JSON.stringify(await response.text()))
+        }
     } else {
-        console.log(response.status + "\n" + JSON.stringify(await response.text()))
+
+        await closeBets(msg.eventId, msg.gameId);
+        await clearRedis(msg.gameId);
     }
 }
 
@@ -83,38 +92,59 @@ async function updateUsers(bets, eventId) {
         const events = db.collection("events");
 
         for (var userId in bets) {
-            console.log(eventId);
             var status = await events.updateOne(
                 {
-                    "event_id":eventId,
-                    "users.user_id":userId
+                    "event_id": eventId,
+                    "users.user_id": userId
                 },
                 {
-                    "$inc" : {
+                    "$inc": {
                         "users.$.balance": bets[userId]
                     }
                 }
             );
-            console.log(status);
-            if (status.matchedCount == 0 && status.upsertedCount == 0){
+            if (status.matchedCount == 0 && status.upsertedCount == 0) {
                 console.log(`BALANCE FAILED TO UPDATE USER ${userId}, WINNINGS ${bets[userId]}`);
             }
         }
-    
-    } catch (err){
+
+    } catch (err) {
         console.log(err);
     } finally {
         await mongoClient.close();
     }
 }
 
-async function clearRedis(gameId){
+async function closeBets(eventId, gameId) {
     try {
-    await redisClient.connect();
-    redisClient.del(`game:${gameId}:bets`);
-    redisClient.del(`game:${gameId}`);
+        await mongoClient.connect();
+        const db = mongoClient.db("neubet");
+        const events = db.collection("events");
+        var status = await events.updateOne(
+            {
+                "event_id": eventId,
+                "games.game_id": gameId
+            },
+            {
+                "$set": {
+                    "games.$.state": "closed"
+                }
+            }
+        )
+    } catch (err) {
+        console.log("Bets Close Error: " + err);
+    } finally {
+        await mongoClient.close();
+    }
+}
 
-    //redisClient.HSET(`game:${gameId}`, "bets-open", "0");
+async function clearRedis(gameId) {
+    try {
+        await redisClient.connect();
+        redisClient.del(`game:${gameId}:bets`);
+        redisClient.del(`game:${gameId}`);
+
+        //redisClient.HSET(`game:${gameId}`, "bets-open", "0");
     } catch (err) {
         console.log(err);
     } finally {

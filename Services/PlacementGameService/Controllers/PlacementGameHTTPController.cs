@@ -86,7 +86,7 @@ public class PlacementGameHTTPController : ControllerBase
     [Route("/payout")]
     public async Task<IActionResult> Payout([FromBody] PayoutCalcDTO payoutData)
     {
-        Dictionary<string, int> placements = JsonSerializer.Deserialize<Dictionary<string, int>>(payoutData.GameResults.GetProperty("placements").GetRawText())!;
+        Dictionary<string, int> placements = JsonSerializer.Deserialize<Dictionary<string, int>>(payoutData.GameResults.GetProperty("Placements").GetRawText())!;
         Dictionary<string, double> winners = new Dictionary<string, double>();
         foreach (Bet bet in payoutData.Bets)
         {
