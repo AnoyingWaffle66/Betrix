@@ -1,0 +1,164 @@
+'use client'
+
+import { useEffect, useState } from "react";
+import { useRouter } from 'next/navigation';
+import Cookies from "js-cookie";
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+
+async function getGames() {
+    const token = document.cookie
+        .split('; ')
+        .find(c => c.startsWith('jwt='))
+        ?.split('=')[1];
+
+    const event = document.cookie
+        .split('; ')
+        .find(c => c.startsWith('currentEventId'))
+        ?.split("=")[1];
+
+    const url = `${BACKEND_URL}/games/${event}`
+    const res = await fetch(url, {
+        method: "GET",
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            "Content-type": "application/json"
+        }
+    });
+    if (res.status == 404) {
+        return 404;
+    }
+    const data = await res.json();
+
+    return data;
+}
+
+async function getGameData() {
+    const token = document.cookie
+        .split('; ')
+        .find(c => c.startsWith('jwt='))
+        ?.split('=')[1];
+
+    const event = document.cookie
+        .split('; ')
+        .find(c => c.startsWith('currentEventId'))
+        ?.split("=")[1];
+
+    const url = `${BACKEND_URL}/my-event-data/${event}`
+    const res = await fetch(url, {
+        method: "GET",
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            "Content-type": "application/json"
+        }
+    });
+
+    if (res.status != 200 && res.status != 204) return res.status;
+
+    var data = await res.json();
+    return data;
+
+}
+
+async function getAllData() {
+    var games = await getGames();
+    var userData = await getGameData()
+
+    return [games, userData];
+}
+
+export default function event() {
+    const router = useRouter();
+    const [allData, setData] = useState(null);
+
+    const redirect = (e) => {
+        var value = e.target.value;
+        router.push(value);
+    }
+
+    useEffect(() => {
+        getAllData().then(setData).catch(console.error);
+    }, []);
+
+    const goToGame = (e) => {
+        var [gameId, gameType] = e.target.value.split(':');
+        router.push(`/game?gameId=${gameId}&gameType=${gameType}`);
+    }
+
+    if (!allData) return <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl my-10">Loading...</h1>
+
+    if (typeof (allData[1]) == "number") {
+        switch (allData[1]) {
+            case 409: router.push("/my-events"); break;
+            case 404: router.push("/my-events"); break;
+            case 401: {
+                Cookies.remove("jwt");
+                router.push("/signin");
+                break;
+            }
+        }
+    }
+
+    if (allData[0] == 404) {
+        return (
+            <div>
+                <span className="flex justify-center items-center m-10">
+                    <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Event Could Not Be Found</h1>
+                </span>
+                <div className="container flex flex-col justify-center items-center mx-auto space-y-5">
+                    <p className="text-center text-white text-xl">No Current Games</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div>
+            <span className="flex justify-center items-center m-10">
+                <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Event Data</h1>
+            </span>
+            <div className="container flex flex-col justify-center items-stary mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
+                <h2 className="text-neuYellow text-3xl self-center">{allData[1].event_name.toUpperCase()}</h2>
+                <p className="text-white text-xl">{allData[1].event_description}</p>
+                <p className="text-xl">User Starting Balance: ${allData[1].starting_balance}</p>
+                <h2 className="text-neuYellow text-2xl self-center">Registered Users</h2>
+                {allData[1].users.map((u, index) => (
+                    <div key={index}>
+                        <p className=""><span className="text-neuYellow">Name:</span> {u.name}</p>
+                        <p className=""><span className="text-neuYellow">ID:</span> {u.user_id}</p>
+                        <p className=""><span className="text-neuYellow">Current Balance</span> ${u.balance}</p>
+                    </div>
+                ))}
+            </div>
+
+
+            <span className="flex justify-center items-center m-10">
+                <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Manage Event</h1>
+            </span>
+
+            <div className="container flex flex-col justify-center items-center mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
+                <button className="bg-neuYellow py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-game" onClick={redirect}>Add Game</button>
+            </div>
+
+            <span className="flex justify-center items-center m-10">
+                <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Event Games</h1>
+            </span>
+
+            <div className="container flex flex-col justify-center items-center mx-auto space-y-5" >
+                {allData[0].map((g, index) => (
+                    <div key={index} className="container flex flex-col justify-center items-start mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
+                        <h2 className="text-neuYellow text-3xl">{g.game_name.toUpperCase()}</h2>
+                        <p className="text-neuYellow">ID: {g.game_id}</p>
+                        <p className="text-neuYellow">TYPE: {g.game_type}</p>
+                        <p className="">{g.game_description}</p>
+                        <h3 className="my-1">Rules:</h3>
+                        <p className="">{g.game_rules}</p>
+                        <button className="text-black bg-neuYellow py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id + ":" + g.game_type} onClick={goToGame}>Go To Game</button>
+                    </div>
+                ))}
+
+            </div>
+        </div>
+
+    )
+}

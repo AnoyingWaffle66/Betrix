@@ -1,15 +1,16 @@
 namespace AdminService;
 
-using System.Diagnostics.Contracts;
 using System.Net.Http.Headers;
 using System.Numerics;
-using System.Runtime.CompilerServices;
 using System.Security.Claims;
+using System.ServiceModel.Channels;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Validations;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -22,14 +23,16 @@ public class adminHTTPController : ControllerBase
 {
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _config;
+    private readonly UserDBContext _dbContext;
     private readonly MongoDBCRUDController _mongoCRUDController;
     private readonly RedisCRUDController _redisCRUDController;
     private readonly MessageProducer _messageProducer;
 
-    public adminHTTPController(IConfiguration config, MongoDBCRUDController mongoCRUDCOntroller, RedisCRUDController redisCRUDController, MessageProducer messageProducer)
+    public adminHTTPController(IConfiguration config, UserDBContext dbContext, MongoDBCRUDController mongoCRUDCOntroller, RedisCRUDController redisCRUDController, MessageProducer messageProducer)
     {
         _config = config;
         _httpClient = new HttpClient();
+        _dbContext = dbContext;
         _mongoCRUDController = mongoCRUDCOntroller;
         _redisCRUDController = redisCRUDController;
         _messageProducer = messageProducer;
@@ -47,6 +50,85 @@ public class adminHTTPController : ControllerBase
     {
         return await GetPostSchema(gameType, endpoint);
     }
+
+    [HttpGet]
+    [Route("/my-events")]
+    [Authorize(Roles = "admin")]
+    public async Task<IActionResult> GetAdminEvents()
+    {
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) StatusCode(401);
+        var eventsData = _mongoCRUDController.GetAdminEvents(adminId!);
+
+        eventsData.ForEach(e =>
+        {
+            var adminIds = e["admins"]!.DeepClone().AsArray();
+            var adminIdsStrings = new List<string>();
+            foreach (var adminIdstr in adminIds)
+            {
+                adminIdsStrings.Add(adminIdstr!.AsValue().ToString());
+            }
+
+            var admins = _dbContext.Users.Where(a => adminIdsStrings.Contains(a.UserId)).ToList();
+            var adminsInfo = new List<JsonObject>();
+
+            admins.ForEach(admin =>
+            {
+                adminsInfo.Add(new JsonObject()
+                {
+                    {"admin_id", admin.UserId},
+                    {"name", admin.FirstName + " " + admin.LastName}
+
+                });
+            });
+            e["admins"]!.ReplaceWith(adminsInfo);
+
+        });
+
+        return StatusCode(200, eventsData);
+
+    }
+
+    [HttpGet]
+    [Authorize(Roles = "admin")]
+    [Route("/my-event-data/{eventId}")]
+    public async Task<IActionResult> GetUserEventData(string eventId)
+    {
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) return StatusCode(401);
+        if (!_mongoCRUDController.DoesEventExist(eventId)) return StatusCode(404);
+        if (!_mongoCRUDController.IsAdminForEvent(eventId, adminId)) return StatusCode(401);
+        var data = _mongoCRUDController.GetAdminEventData(adminId, eventId);
+
+        var usersData = data["users"]!.AsArray();
+        var userIds = new List<string>();
+        foreach (var user in usersData)
+        {
+            userIds.Add(user!.AsObject()["user_id"]!.AsValue().ToString());
+        }
+
+        var users = _dbContext.Users.Where(u => userIds.Contains(u.UserId));
+        var usersInfo = new List<JsonObject>();
+
+        foreach (var user in users)
+        {
+            var userBalance = data["users"]!.AsArray().FirstOrDefault(u => u!.AsObject()["user_id"]!.AsValue().ToString() == user.UserId)!["balance"]!.DeepClone();
+            usersInfo.Add(new JsonObject()
+            {
+                {"user_id", user.UserId},
+                {"name", user.FirstName + " " + user.LastName},
+                {"balance", userBalance}
+            });
+        }
+
+        usersInfo = usersInfo.OrderByDescending(u => int.Parse(u["balance"]!.AsValue().ToString())).ToList();
+
+        data["users"]!.ReplaceWith(usersInfo);
+
+        return StatusCode(200, data);
+    }
+
+    
 
     /// <summary>
     /// Creates a new Event for the admin who created the event
@@ -69,7 +151,7 @@ public class adminHTTPController : ControllerBase
             {"starting_balance", newEventData.StartingBalance},
             {"admins", new BsonArray{ adminId} },
             {"games", new BsonArray{ } },
-            {"user",new BsonArray{ } },
+            {"users",new BsonArray{ } },
             {"open", true}
         };
 
@@ -420,9 +502,9 @@ public class adminHTTPController : ControllerBase
     [HttpGet]
     [Authorize(Roles = "admin")]
     [Route("/validate")]
-    public async Task<IActionResult> ValidateAuth()
+    public async Task<IActionResult> Validate()
     {
-        return StatusCode(200);
+        return StatusCode(200, new { message = "OK" });
     }
 
     private async Task<string> GetURL(string gameType, string endpoint)

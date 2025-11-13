@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+const USER_BACKEND_URL = process.env.NEXT_PUBLIC_USER_URL;
 
 export default function signin() {
     const [identifier, setIdentifier] = useState('');  
@@ -24,7 +25,7 @@ export default function signin() {
         }
 
         try {
-            const url = `${BACKEND_URL}/signin`
+            const url = `${USER_BACKEND_URL}/signin/`
             const response = await fetch(url, {
                 method: 'POST',
                 headers: {

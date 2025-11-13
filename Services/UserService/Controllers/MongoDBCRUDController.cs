@@ -53,9 +53,10 @@ public class MongoDBCRUDController
 
     public List<JsonDocument> GetEventsAsJson(string userId)
     {
+        var filter = Builders<BsonDocument>.Filter.Eq("open", true);
         var projection = Builders<BsonDocument>.Projection.Include("event_id").Include("name").Include("description").Include("users").Exclude("_id");
 
-        var bsonList = _events.Find(new BsonDocument()).Project(projection).ToList();
+        var bsonList = _events.Find(filter).Project(projection).ToList();
         var jsonList = new List<JsonDocument>();
 
         bsonList.ForEach(bsonObj =>

@@ -13,4 +13,6 @@ COPY --from=build /App/Properties ./Properties
 
 RUN apt-get update && apt-get install -y curl
 
+EXPOSE 8080
+
 ENTRYPOINT ["dotnet", "UserService.dll"]

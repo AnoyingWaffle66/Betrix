@@ -1,8 +1,10 @@
 ﻿namespace AdminService;
 
 using System.Collections.ObjectModel;
+using System.Data.Common;
 using System.Linq.Expressions;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using MongoDB;
 using MongoDB.Bson;
@@ -45,6 +47,68 @@ public class MongoDBCRUDController
             Console.WriteLine(e);
         }
         return success;
+    }
+
+    public bool IsAdminForEvent(string eventId, string adminId)
+    {
+        var filterBuilder = Builders<BsonDocument>.Filter;
+        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("admins", adminId));
+
+        var data = _events.Find(filter).FirstOrDefault();
+        return data != null;
+
+    }
+
+    public List<JsonObject> GetAdminEvents(string adminId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("admins", adminId);
+        var projection = Builders<BsonDocument>.Projection
+                                                    .Include("name")
+                                                    .Include("event_id")
+                                                    .Include("description")
+                                                    .Include("admins")
+                                                    .Exclude("_id");
+        var bsonList = _events.Find(filter).Project(projection).ToList();
+        var jsonList = new List<JsonObject>();
+
+        bsonList.ForEach(bsonObj =>
+        {
+            jsonList.Add(JsonNode.Parse(bsonObj.AsBsonDocument.ToJson())!.AsObject());
+        });
+
+        return jsonList;
+
+    }
+
+    public JsonObject GetAdminEventData(string adminId, string eventId)
+    {
+        var filterBuilder = Builders<BsonDocument>.Filter;
+        var filter = filterBuilder.And(filterBuilder.Eq("admins", adminId), filterBuilder.Eq("event_id", eventId));
+        var projection = Builders<BsonDocument>.Projection
+                                                    .Include("name")
+                                                    .Include("event_id")
+                                                    .Include("description")
+                                                    .Include("starting_balance")
+                                                    .Include("users")
+                                                    .Exclude("_id");
+
+        var bsonData = _events.Find(filter).Project(projection).FirstOrDefault();
+        if (bsonData == null) return null!;
+
+        var data = new
+        {
+            evant_id = bsonData["event_id"].AsString,
+            event_name = bsonData["name"].AsString,
+            event_description = bsonData["description"],
+            starting_balance = bsonData["starting_balance"].AsInt32,
+            users = bsonData["users"]
+
+        };
+
+        Console.WriteLine(data);
+
+        return JsonNode.Parse(data.ToJson())!.AsObject();
+
     }
 
     public bool DoesEventExist(string eventId)
@@ -142,24 +206,27 @@ public class MongoDBCRUDController
 
     }
 
-    public List<BsonDocument> GetGamesForEventAsBson(string eventId)
+    public BsonDocument GetGamesForEventAsBson(string eventId)
     {
         var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
         var projection = Builders<BsonDocument>.Projection.Include("games").Exclude("_id");
 
-        return _events.Find(filter).Project(projection).ToList();
+        return _events.Find(filter).Project(projection).FirstOrDefault();
     }
 
     public List<JsonDocument> GetGamesForEventAsJson(string eventId)
     {
-        List<BsonDocument> bsonList = GetGamesForEventAsBson(eventId);
+        var bsonDoc = GetGamesForEventAsBson(eventId);
+        if (bsonDoc == null) return null!;
         List<JsonDocument> jsonList = new List<JsonDocument>();
 
-        bsonList.ForEach(bsonObj =>
+        if (bsonDoc != null && bsonDoc.Contains("games") && bsonDoc["games"].IsBsonArray)
         {
-            jsonList.Add(JsonDocument.Parse(bsonObj.ToJson()));
-        });
-
+            foreach (var bsonObj in bsonDoc["games"].AsBsonArray)
+            {
+                jsonList.Add(JsonDocument.Parse(bsonObj.AsBsonDocument.ToJson()));
+            }
+        }
         return jsonList;
     }
 

@@ -161,7 +161,7 @@ public class UserHTTPController : ControllerBase
         if (userId == null) return StatusCode(401);
         if (!_mongoDBCRUDController.DoesEventExist(eventId)) return StatusCode(404);
         if (!_mongoDBCRUDController.IsUserRegistered(userId, eventId)) return StatusCode(409, "User Not Registered");
-        var data = _mongoDBCRUDController.GetUserEventData(userId, eventId);
+        //var data = _mongoDBCRUDController.GetUserEventData(userId, eventId);
         return StatusCode(200, _mongoDBCRUDController.GetUserEventData(userId, eventId));
 
     }
@@ -175,6 +175,7 @@ public class UserHTTPController : ControllerBase
         if (userId == null) return StatusCode(400, "Invalid JWT");
         if (!_mongoDBCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
         if (_mongoDBCRUDController.IsUserRegistered(userId, eventId)) return StatusCode(409, "User Already Registered");
+        if (!_mongoDBCRUDController.IsEventOpen(eventId)) return StatusCode(409, "Event Not Open");
         return _mongoDBCRUDController.AddUserToEvent(userId, eventId) ? StatusCode(200) : StatusCode(500);
 
     }

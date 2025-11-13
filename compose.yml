@@ -20,8 +20,6 @@ services:
       context: ./Services/UserService/
       dockerfile: Dockerfile
     container_name: userservice
-    ports:
-      - 3000:8080
     env_file:
       - ./Services/UserService/.env
       - ./.env
@@ -114,8 +112,6 @@ services:
     container_name: registryservice
     env_file:
       - ./Services/RegistryService/.env
-    ports:
-      - 5000:5000
     networks:
       - neubet-network
     healthcheck:

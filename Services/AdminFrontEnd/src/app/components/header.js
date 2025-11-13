@@ -33,9 +33,6 @@ export default function Header() {
                             <li>
                                 <Link href="/signin" className="text-white text-xl sm:text-md hover:text-neuYellow transition duration-200">Sign In</Link>
                             </li>
-                            <li>
-                                <Link href="/register" className="text-white text-xl sm:text-md hover:text-neuYellow transition duration-200">Register</Link>
-                            </li>
                         </ul>
                     ) : (
                         <ul className="flex space-x-6 justify-center">
@@ -44,9 +41,6 @@ export default function Header() {
                             </li>
                             <li>
                                 <Link href="/my-events" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">My Events</Link>
-                            </li>
-                            <li>
-                                <Link href="/all-events" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">All Events</Link>
                             </li>
                             <li>
                                 <button

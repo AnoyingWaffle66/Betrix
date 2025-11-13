@@ -1,6 +1,7 @@
 using AdminService;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text;
@@ -16,6 +17,12 @@ builder.Configuration.AddEnvironmentVariables();
 var config = builder.Configuration;
 
 builder.Services.AddOpenApi();
+
+string connectionString = $"Server={config["DATABASE_SERVER"]};Database={config["DATABASE_NAME"]};USER ID={config["DATABASE_USER"]};Password={config["DATABASE_PASSWORD"]};AllowPublicKeyRetrieval=True;SslMode=none";
+
+builder.Services.AddDbContext<UserDBContext>(options =>
+    options.UseMySQL(connectionString)
+);
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>

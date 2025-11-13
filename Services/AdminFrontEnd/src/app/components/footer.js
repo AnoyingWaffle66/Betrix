@@ -12,7 +12,7 @@ export default function Footer() {
                 </div>
                 <div className="text-center md:text-right">
                     <a
-                        href="https://discord.gg/AHKARTQRfz"
+                        href="mailto:mastratton@student.neumont.edu"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-neuYellow hover:underline font-semibold"
