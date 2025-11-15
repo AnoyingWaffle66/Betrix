@@ -2,9 +2,9 @@ namespace UserService;
 
 using Microsoft.EntityFrameworkCore;
 
-public class UserServiceDBContext : DbContext
+public class UserDBContext : DbContext
 {
-    public UserServiceDBContext(DbContextOptions<UserServiceDBContext> options)
+    public UserDBContext(DbContextOptions<UserDBContext> options)
         : base(options)
     {
     }

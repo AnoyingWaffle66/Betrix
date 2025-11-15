@@ -80,7 +80,7 @@ async function getGameData(e) {
 
 }
 
-export default function game() {
+export default function Game() {
     const router = useRouter();
     const [gameData, setGameData] = useState(null);
 

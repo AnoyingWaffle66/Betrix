@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -75,6 +76,31 @@ builder.Services.AddAuthentication(options =>
 
     };
     o.MapInboundClaims = false;
+    
+    o.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async ctx =>
+        {
+            var db = ctx.HttpContext.RequestServices.GetRequiredService<UserDBContext>();
+
+            var userId = ctx.Principal?.FindFirstValue("sub");
+            var role = ctx.Principal?.FindFirstValue("role");
+
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(role))
+            {
+                ctx.Fail("Missing required claims");
+                return;
+            }
+
+            var user = await db.Users.Where(u => u.UserId == userId).Select(u => new { u.Role }).FirstOrDefaultAsync();
+
+            if (user == null || user.Role != role)
+            {
+                ctx.Fail("Invalid user or role mismatch");
+            }
+
+        }
+    };
 
 });
 builder.Services.AddAuthorization();

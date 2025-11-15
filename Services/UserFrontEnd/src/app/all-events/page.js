@@ -22,7 +22,7 @@ async function getEvents() {
     return data;
 }
 
-export default function allEvents() {
+export default function AllEvents() {
     const [loadingEvents, setLoadingEvents] = useState({});
     const [events, setEvents] = useState(null);
 

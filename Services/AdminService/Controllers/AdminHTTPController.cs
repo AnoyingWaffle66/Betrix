@@ -14,6 +14,8 @@ using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.OpenApi.Validations;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using Org.BouncyCastle.Asn1.Iana;
+using StackExchange.Redis;
 
 //TODO Fix Error Handling for upstream errors
 //OOPify repeated Code
@@ -37,6 +39,32 @@ public class adminHTTPController : ControllerBase
         _mongoCRUDController = mongoCRUDCOntroller;
         _redisCRUDController = redisCRUDController;
         _messageProducer = messageProducer;
+    }
+    
+
+    [HttpGet]
+    [Authorize(Roles ="admin")]
+    [Route("/sys-users")]
+    public async Task<IActionResult> GetUsers()
+    {
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) return StatusCode(401);
+        var users = _dbContext.Users.Where(u => u.IsActive == true).Select(u => new {u.UserId, u.Username, u.FirstName, u.LastName, u.Role}).OrderByDescending(u => u.Role).ToList();
+        return StatusCode(200, users);
+    }
+    
+    [HttpPatch]
+    [Authorize(Roles ="admin")]
+    [Route("/change-role")]
+    public async Task<IActionResult> ChangeStatus([FromBody] RoleChangeDTO roleChangeData)
+    {
+        if (!new List<string>(){"user", "admin"}.Contains(roleChangeData.Role)) return StatusCode(400, "Invalid role");
+        var user = _dbContext.Users.FirstOrDefault(u => u.UserId == roleChangeData.UserId);
+        if (user == null) return StatusCode(404, "User not Found");
+        if (user.Role == roleChangeData.Role) return StatusCode(409, "User Already Specified Role");
+        user.Role = roleChangeData.Role;
+        return _dbContext.SaveChanges() == 1? StatusCode(200): StatusCode(500);
+        
     }
 
     /// <summary>
@@ -159,13 +187,13 @@ public class adminHTTPController : ControllerBase
         return _mongoCRUDController.CreateEvent(doc) ? StatusCode(201, new { newEventID = eventId }) : StatusCode(500, new { error = "Error Inserting New Documetn into Database" });
     }
 
-    [HttpPost]
+    [HttpPatch]
     [Authorize(Roles = "admin")]
     [Route("/close-event/{eventId}")]
     public async Task<IActionResult> CloseEvent(string eventId)
     {
-        if (_mongoCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
-        if (_mongoCRUDController.IsEventOpen(eventId)) return StatusCode(409, "Event already Closed");
+        if (!_mongoCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
+        if (!_mongoCRUDController.IsEventOpen(eventId)) return StatusCode(409, "Event already Closed");
         return _mongoCRUDController.CloseEvent(eventId) ? StatusCode(200) : StatusCode(500);
     }
 
@@ -248,6 +276,16 @@ public class adminHTTPController : ControllerBase
             Console.WriteLine(e);
             return StatusCode(500);
         }
+    }
+    
+    [Authorize(Roles="admin")]
+    [HttpDelete]
+    [Route("/delete-game/{eventId}/{gameId}")]
+    public async Task<IActionResult> DeleteGame(string eventId, string gameId)
+    {
+        if (_redisCRUDController.IsOpen(gameId)) return StatusCode(409, "Cannot Close Game Open To Bets");
+        if (!_mongoCRUDController.IsGameInEvent(eventId, gameId)) return StatusCode(404, "Game Not In Event");
+        return _mongoCRUDController.DeleteGameFromEvent(eventId, gameId)? StatusCode(200) : StatusCode(500);
     }
 
     /// Opens a betting period for a specific game on a specific event
@@ -522,6 +560,10 @@ public class adminHTTPController : ControllerBase
     [Route("/validate")]
     public async Task<IActionResult> Validate()
     {
+        var userId = User.FindFirstValue("sub");
+        if (userId == null) return StatusCode(401);
+        var user = _dbContext.Users.FirstOrDefault(u => u.UserId == userId);
+        if (user == null || user.Role == "user") return StatusCode (401);
         return StatusCode(200, new { message = "OK" });
     }
 

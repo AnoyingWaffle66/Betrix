@@ -22,7 +22,7 @@ using Org.BouncyCastle.Asn1.Iana;
 [ApiController]
 public class UserHTTPController : ControllerBase
 {
-    private readonly UserServiceDBContext _dbContext;
+    private readonly UserDBContext _dbContext;
 
     private readonly IMapper _mapper;
 
@@ -34,7 +34,7 @@ public class UserHTTPController : ControllerBase
 
     private readonly HttpClient _httpClient;
 
-    public UserHTTPController(UserServiceDBContext dbContext, IMapper mapper, IConfiguration config, MongoDBCRUDController mongoDBCRUDController, HttpClient httpClient, RedisCRUDController redisCRUDController)
+    public UserHTTPController(UserDBContext dbContext, IMapper mapper, IConfiguration config, MongoDBCRUDController mongoDBCRUDController, HttpClient httpClient, RedisCRUDController redisCRUDController)
     {
         _dbContext = dbContext;
         _mapper = mapper;

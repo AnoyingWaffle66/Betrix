@@ -67,7 +67,7 @@ async function getAllData() {
     return [games, userData];
 }
 
-export default function event() {
+export default function Event() {
     const router = useRouter();
     const [allData, setData] = useState(null);
 
@@ -75,16 +75,57 @@ export default function event() {
         var value = e.target.value;
         router.push(value);
     }
-    
-    const closeEvent = (e) => {
-        if (confirm("ARE YOU SURE YOU WANT TO DELETE EVENT")){
-            console.log("DELETED");
+
+    const closeEvent = async (e) => {
+        if (confirm("ARE YOU SURE YOU WANT TO DELETE EVENT")) {
+            const token = document.cookie
+                .split('; ')
+                .find(c => c.startsWith('jwt='))
+                ?.split('=')[1];
+            
+            const event = document.cookie
+                .split('; ')
+                .find(c => c.startsWith('currentEventId='))
+                ?.split('=')[1];
+
+            var url = `${BACKEND_URL}/close-event/${event}`
+            var res = await fetch(url, {
+                method: "PATCH",
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+            
+            if (res.status == 200) {
+                router.push("/my-events")
+            }
         }
+    }
+
+    const deleteGame = async (e) => {
+        if (confirm("ARE YOU SURE YOU WNAT TO DELETE THIS EVENT")) { }
     }
 
     useEffect(() => {
         getAllData().then(setData).catch(console.error);
     }, []);
+
+    useEffect(() => {
+        if (!allData) return;
+
+        if (typeof allData[1] === "number") {
+            switch (allData[1]) {
+                case 409:
+                case 404:
+                    router.push("/my-events");
+                    break;
+                case 401:
+                    Cookies.remove("jwt");
+                    router.push("/signin");
+                    break;
+            }
+        }
+    }, [allData, router]);
 
     const goToGame = (e) => {
         var [gameId, gameType] = e.target.value.split(':');
@@ -108,7 +149,7 @@ export default function event() {
         }
     }
 
-    if (allData[0] == 404) {
+    if (allData[1] == 404) {
         return (
             <div>
                 <span className="flex justify-center items-center m-10">
@@ -164,6 +205,7 @@ export default function event() {
                         <h3 className="my-1">Rules:</h3>
                         <p className="">{g.game_rules}</p>
                         <button className="text-black bg-neuYellow py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id + ":" + g.game_type} onClick={goToGame}>Go To Game</button>
+                        <button className="text-black bg-red-500 py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id} onClick={deleteGame}>Delete Game</button>
                     </div>
                 ))}
 

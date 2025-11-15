@@ -6,7 +6,7 @@ import Cookies from 'js-cookie';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
-export default function signin() {
+export default function Signin() {
     const [identifier, setIdentifier] = useState('');  
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);

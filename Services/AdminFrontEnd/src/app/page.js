@@ -19,6 +19,9 @@ export default function Home() {
       <div className="flex flex-col space-y-5 justify-center items-center my-10 mx-auto w-7/24">
         <button className="bg-neuYellow py-5 w-full rounded-lg xl:text-6xl lg:text-4xl sm:text-2xl text-lg cursor-pointer" value="/my-events" onClick={redirect}>My Events</button>
       </div>
+      <div className="flex flex-col space-y-5 justify-center items-center my-10 mx-auto w-7/24">
+        <button className="bg-neuYellow py-5 w-full rounded-lg xl:text-6xl lg:text-4xl sm:text-2xl text-lg cursor-pointer" value="/users" onClick={redirect}>Users</button>
+      </div>
     </div>
 
   );

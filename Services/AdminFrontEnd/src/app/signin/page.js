@@ -7,7 +7,7 @@ import Cookies from 'js-cookie';
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 const USER_BACKEND_URL = process.env.NEXT_PUBLIC_USER_URL;
 
-export default function signin() {
+export default function Signin() {
     const [identifier, setIdentifier] = useState('');  
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);
@@ -109,13 +109,6 @@ export default function signin() {
                         Sign In
                     </button>
                 </form>
-
-                <div className="mt-4 text-center">
-                    <p className="text-sm text-white">
-                        Don't have an account?{' '}
-                        <a href="/register" className="text-neuYellow hover:text-yellow-500">Register</a>
-                    </p>
-                </div>
             </div>
         </div>
     );

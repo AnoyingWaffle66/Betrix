@@ -24,7 +24,7 @@ async function getEvents() {
 }
 
 
-export default function events() {
+export default function MyEvents() {
     const router = useRouter();
     const [events, setEvents] = useState(null);
 

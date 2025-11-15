@@ -34,6 +34,10 @@ public class User
     [Column("role")]
     public string Role { get; set; } = "user";
 
+    [Required]
+    [Column("isActive")]
+    public bool IsActive { get; set; } = true;
+
     public User() { }
 
 

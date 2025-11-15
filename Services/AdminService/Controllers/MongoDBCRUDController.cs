@@ -62,7 +62,8 @@ public class MongoDBCRUDController
 
     public List<JsonObject> GetAdminEvents(string adminId)
     {
-        var filter = Builders<BsonDocument>.Filter.Eq("admins", adminId);
+        var filterBuilder = Builders<BsonDocument>.Filter;
+        var filter = filterBuilder.And(filterBuilder.Eq("admins", adminId), filterBuilder.Eq("open", true));
         var projection = Builders<BsonDocument>.Projection
                                                     .Include("name")
                                                     .Include("event_id")
@@ -115,7 +116,7 @@ public class MongoDBCRUDController
     public bool DoesEventExist(string eventId)
     {
         var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
-        return _events.CountDocuments(filter) == 1;
+        return _events.Find(filter) != null;
     }
 
     public bool CloseEvent(string eventId)
@@ -206,6 +207,20 @@ public class MongoDBCRUDController
             return false;
         }
 
+    }
+    
+    public bool DeleteGameFromEvent(string eventId, string gameId)
+    {
+        var eventFilter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
+        var update = Builders<BsonDocument>.Update.PullFilter("games", Builders<BsonDocument>.Filter.Eq("game_id", gameId));
+
+        var gameFilter = Builders<BsonDocument>.Filter.Eq("game_id", gameId);
+        
+        var eventStatus = _events.UpdateOne(eventFilter, update);
+        var gameStatus = _games.DeleteOne(gameFilter);
+        
+        return (eventStatus.MatchedCount == 1 && eventStatus.ModifiedCount == 1 && gameStatus.DeletedCount == 1);
+        
     }
 
     public BsonDocument GetGamesForEventAsBson(string eventId)

@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useRouter } from 'next/navigation';
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL
 
-export default function formGenerator({ schema, formTitle, actionURL, finalAction }) {
+export default function FormGenerator({ schema, formTitle, actionURL, finalAction }) {
     const [formData, setFormData] = useState({});
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
