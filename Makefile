@@ -4,31 +4,31 @@ SHELL := /bin/bash
 
 build: check-env
 	@echo "Building docker containers"
-	docker-compose up --build -d
+	docker compose up --build -d
 
 up: check-env
 	@echo "Starting docker containers..."
-	docker-compose up -d
+	docker compose up -d
 
 stop:
 	@echo "Stoping docker containers..."
-	docker-compose stop
+	docker compose stop
 
 down:
 	@echo "Destroying docker containers..."
-	docker-compose down
+	docker compose down
 
 logs:
 	@echo "Tailing docker logs..."
-	docker-compose logs -f
+	docker compose logs -f
 
 rebuild: down
 	@echo "Rebuilding docker containers..."
-	docker-compose build --no-cache
+	docker compose build --no-cache
 	$(MAKE) up
 
 status:
-	@docker-compose ps
+	@docker compose ps
 
 check-env:
 	@python3 ./BuildScripts/check_env.py

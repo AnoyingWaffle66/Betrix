@@ -45,8 +45,6 @@ services:
     env_file:
       - ./Services/AdminService/.env
       - ./.env
-    ports:
-      - 3001:8080
     depends_on:
       mysql:
         condition: service_healthy
@@ -68,13 +66,9 @@ services:
       context: ./Services/PlacementGameService/
       dockerfile: Dockerfile
     container_name: placementgameservice
-    env_file:
-      - ./Services/PlacementGameService/.env
     environment:
       SERVICE_NAME: PlacementGame
       SERVICE_URL: http://placementgameservice:8080/
-    ports:
-      - 3002:8080
     depends_on:
       mysql:
         condition: service_healthy
