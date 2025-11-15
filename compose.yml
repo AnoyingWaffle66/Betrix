@@ -14,6 +14,21 @@ services:
       timeout: 5s
       retries: 5
 
+  admin-front-end:
+    image: neubet/admin-front-end:latest
+    build:
+      context: ./Services/AdminFrontEnd/
+      dockerfile: Dockerfile
+    container_name: adminfrontend
+    ports:
+      - 8080:8080
+    healthcheck:
+      test: ["CMD", "curl",  "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
   user-service:
     image: neubet/user-service:latest
     build:
