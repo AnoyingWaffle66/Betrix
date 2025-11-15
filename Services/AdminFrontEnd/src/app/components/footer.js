@@ -7,7 +7,7 @@ export default function Footer() {
                 <div className="text-center md:text-left mb-4 md:mb-0">
                     <span className="font-bold text-2xl text-neuYellow">Neubet</span>
                     <p className="text-sm text-white/70">
-                        &copy; {new Date().getFullYear()} Neubet. All rights reserved.
+                        &copy; {new Date().getFullYear()} Neubet: Matthew Stratton. All rights reserved.
                     </p>
                 </div>
                 <div className="text-center md:text-right">
