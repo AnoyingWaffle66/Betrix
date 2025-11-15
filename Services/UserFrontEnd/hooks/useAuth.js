@@ -1,12 +1,19 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Cookies from 'js-cookie';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 export function useAuth() {
+    const [loading, setLoading] = useState(true);
+    const [userValid, setUserValid] = useState(false);
+
+    if (typeof window === 'undefined') {
+        return { loading: false, userValid: false };
+    }
+
     const router = useRouter();
     const pathname = usePathname();
 
@@ -23,7 +30,9 @@ export function useAuth() {
             if (!onPreAutPath) {
                 router.replace('/signin');
             }
-            return; 
+            setLoading(false);
+            setUserValid(false);
+            return;
         }
 
         const checkToken = async () => {
@@ -32,15 +41,19 @@ export function useAuth() {
                 if (!onPreAutPath) {
                     router.replace('/signin');
                 }
+                setUserValid(false);
             } else {
+                setUserValid(true)
                 if (onPreAutPath) {
                     router.replace('/');
                 }
             }
+            setLoading(false);
         };
 
         checkToken();
     }, [pathname, router]);
+    return { loading, userValid }
 }
 
 async function validateToken(token) {
