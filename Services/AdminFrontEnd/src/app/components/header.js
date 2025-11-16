@@ -73,9 +73,6 @@ export default function Header() {
                         <Link href="/my-events" className="text-white text-xl hover:text-neuYellow transition duration-200">My Events</Link>
                     </li>
                     <li>
-                        <Link href="/all-events" className="text-white text-xl hover:text-neuYellow transition duration-200">All Events</Link>
-                    </li>
-                    <li>
                         <button
                             onClick={handleLogout}
                             className="text-white text-xl hover:text-neuYellow transition duration-200"
