@@ -39,7 +39,6 @@ async function getGameData(e) {
 
     const gameData = await gameDataRes.json();
     
-    console.log(gameData);
 
     var schemaURL;
     var actionURL;
@@ -74,7 +73,6 @@ async function getGameData(e) {
     });
 
     const schema = await schemaRes.json();
-    console.log(schema);
 
     return [gameData, schema, actionURL, title];
 

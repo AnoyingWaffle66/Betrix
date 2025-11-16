@@ -23,7 +23,6 @@ async function getGames() {
 
     if (res.status === 200) {
         var data = await res.json();
-        console.log(data);
         return data;
     }
 }
@@ -65,7 +64,7 @@ export default function AddGame() {
             var actionURL = `${BACKEND_URL}/create-game/${event}/${gameType}`
             setNewGameSchema([data, gameType, actionURL]);
         } else {
-            console.log(res.status);
+            console.log(err);
         }
 
     }

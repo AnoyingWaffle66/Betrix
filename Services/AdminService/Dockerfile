@@ -11,7 +11,7 @@ WORKDIR /App
 COPY --from=build /App/out .
 COPY --from=build /App/Properties ./Properties
 
-EXPOSE 3000
+EXPOSE 8080
 
 RUN apt-get update && apt-get install -y curl
 

@@ -41,11 +41,9 @@ export default function CreateEvent() {
             });
 
             if (res.status != 201) {
-                console.log(await res.text())
                 return;
             };
             const data = await res.json();
-            console.log(data);
             router.push("/my-events");
         }catch (err) {
             setError(err.message)

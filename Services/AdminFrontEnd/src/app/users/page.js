@@ -21,7 +21,6 @@ async function getUsers() {
     });
 
     var data = await usersRes.json();
-    console.log(data);
     return data;
 
 }
