@@ -107,7 +107,6 @@ export default function Header() {
                         </div>
                     </Link>
 
-                    {/* Hamburger button for mobile */}
                     {!isOnUnAuthed && (
                         <button
                             onClick={() => setIsOpen(!isOpen)}
@@ -120,10 +119,7 @@ export default function Header() {
                     )}
                 </div>
 
-                {/* Desktop menu */}
                 {desktopMenu}
-
-                {/* Mobile menu */}
                 {mobileMenu}
             </nav>
         </header>

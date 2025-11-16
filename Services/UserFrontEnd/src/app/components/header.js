@@ -91,7 +91,6 @@ export default function Header() {
     return (
         <header>
             <nav className="bg-neuGrey w-full flex flex-col md:flex-row items-center justify-between px-6 py-4">
-                {/* Logo + Hamburger in same flex */}
                 <div className="flex items-center justify-between w-full md:w-auto">
                     <Link href="/">
                         <div className="flex items-center space-x-3">
@@ -107,7 +106,6 @@ export default function Header() {
                         </div>
                     </Link>
 
-                    {/* Hamburger button for mobile */}
                     {!isOnUnAuthed && (
                         <button
                             onClick={() => setIsOpen(!isOpen)}
@@ -120,10 +118,8 @@ export default function Header() {
                     )}
                 </div>
 
-                {/* Desktop menu */}
                 {desktopMenu}
 
-                {/* Mobile menu */}
                 {mobileMenu}
             </nav>
         </header>
