@@ -88,7 +88,6 @@ export default function Header() {
     return (
         <header>
             <nav className="bg-neuGrey w-full flex flex-col md:flex-row items-center justify-between px-6 py-4">
-                {/* Logo + Hamburger in same flex */}
                 <div className="flex items-center justify-between w-full md:w-auto">
                     <Link href="/">
                         <div className="flex items-center space-x-3">
@@ -99,7 +98,7 @@ export default function Header() {
                                 height={60}
                             />
                             <span className="text-4xl font-bold text-neuYellow">
-                                Neubet
+                                NeuBet
                             </span>
                         </div>
                     </Link>
