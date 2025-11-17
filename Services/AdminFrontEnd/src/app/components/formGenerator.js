@@ -142,10 +142,11 @@ export default function FormGenerator({ schema, formTitle, actionURL, finalActio
             } else {
                 var data;
                 try {
-                    data = await res.json();
-                    finalAction(data);
+                    if (res.status != 204) {
+                        data = await res.json();
+                    }
                 } finally {
-                   //finalAction(data);
+                    //finalAction(data);
                 }
             }
 

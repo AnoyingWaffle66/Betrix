@@ -105,6 +105,9 @@ services:
     container_name: payoutservice
     env_file:
       - ./Services/PayoutService/.env
+    depends_on:
+      mongodb:
+        condition: service_healthy
     networks:
       - neubet-network
     healthcheck:
