@@ -101,7 +101,7 @@ export default function Header() {
                                 height={60}
                             />
                             <span className="text-4xl font-bold text-neuYellow">
-                                Neubet
+                                NeuBet
                             </span>
                         </div>
                     </Link>
@@ -119,7 +119,6 @@ export default function Header() {
                 </div>
 
                 {desktopMenu}
-
                 {mobileMenu}
             </nav>
         </header>
