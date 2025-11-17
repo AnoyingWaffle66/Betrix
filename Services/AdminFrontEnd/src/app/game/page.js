@@ -96,7 +96,10 @@ export default function Game() {
         );
     }
 
-    const finalAction = () => window.location.reload();
+    const finalAction = () => {
+        console.log("FUCK");
+        window.location.reload();
+    }
 
     return (
 

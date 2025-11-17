@@ -119,43 +119,45 @@ export default function FormGenerator({ schema, formTitle, actionURL, finalActio
 
 
         const body = { ...formData }
+
         try {
-            var res = await fetch(actionURL, {
+            const res = await fetch(actionURL, {
                 method: "POST",
                 headers: {
                     'Authorization': `Bearer ${token}`,
-                    "Content-type": "application/json"
+                    'Content-Type': 'application/json'
                 },
-                body: JSON.stringify(body)
+                body: JSON.stringify(formData)
             });
 
-            if (res.status < 200 || res.status > 299) {
-                if (res.status == 409) {
-                    setError(`${await res.text()}`);
-                } else if (res.status == 404) {
-                    router.push("/my-events");
-                } else if (res.status == 400) {
-                    setError("Invalid Entry");
-                } else {
-                    setError("Something went wrong. Please try again later")
+            if (res.status >= 200 && res.status < 300) {
+                if (res.status !== 204) {
+                    var data;
+                    try {
+                        data = await res.json();
+                    } catch {
+                        data = null;
+                    }
+                    finalAction(data); // call the parent's function
                 }
             } else {
-                var data;
-                try {
-                    if (res.status != 204) {
-                        data = await res.json();
-                        finalAction(data);
-                    }
-                } finally {
-                    //finalAction(data);
+                switch (res.status) {
+                    case 409:
+                        setError(await res.text());
+                        break;
+                    case 404:
+                        router.push("/my-events");
+                        break;
+                    case 400:
+                        setError("Invalid Entry");
+                        break;
+                    default:
+                        setError("Something went wrong. Please try again later");
                 }
             }
-
         } catch (err) {
             console.log(err);
         }
-
-
     }
 
     return (
