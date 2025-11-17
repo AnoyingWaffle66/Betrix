@@ -27,7 +27,9 @@ redisClient.on('error', err => console.log("Redis Error", err));
 
 //MongoDB
 const { MongoClient, ServerApiVersion } = require('mongodb');
-const uri = `mongodb://${env.MONGODB_USER}:${env.MONGODB_PASSWORD}@mongodb:27017/?authSource=admin`;
+const user = encodeURIComponent(env.MONGODB_USER)
+const password = encodeURIComponent(env.MONGODB_PASSWORD)
+const uri = `mongodb://${user}:${password}@mongodb:27017/?authSource=admin`;
 console.log(uri);
 const mongoClient = new MongoClient(uri)
 
