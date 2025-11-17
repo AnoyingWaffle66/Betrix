@@ -97,7 +97,6 @@ export default function Game() {
     }
 
     const finalAction = () => {
-        console.log("FUCK");
         window.location.reload();
     }
 

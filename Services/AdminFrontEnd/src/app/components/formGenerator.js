@@ -138,7 +138,7 @@ export default function FormGenerator({ schema, formTitle, actionURL, finalActio
                     } catch {
                         data = null;
                     }
-                    finalAction(data); // call the parent's function
+                    finalAction(data); 
                 }
             } else {
                 switch (res.status) {
