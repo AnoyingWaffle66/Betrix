@@ -71,9 +71,11 @@ async function payout(msg) {
 
         if (response.ok) {
             var bets = await response.json();
-            await updateUsers(bets, msg.eventId);
-            await closeBets(msg.eventId, msg.gameId);
-            await clearRedis(msg.gameId);
+            if (await updateUsers(bets, msg.eventId)) {
+
+                await closeBets(msg.eventId, msg.gameId);
+                await clearRedis(msg.gameId);
+            }
 
         } else {
             console.log(response.status + "\n" + JSON.stringify(await response.text()))
@@ -86,6 +88,7 @@ async function payout(msg) {
 }
 
 async function updateUsers(bets, eventId) {
+    var success = false;
     try {
         await mongoClient.connect();
         const db = mongoClient.db("neubet");
@@ -107,12 +110,15 @@ async function updateUsers(bets, eventId) {
                 console.log(`BALANCE FAILED TO UPDATE USER ${userId}, WINNINGS ${bets[userId]}`);
             }
         }
+        success = true;
 
     } catch (err) {
         console.log(err);
+        success = false;
     } finally {
         await mongoClient.close();
     }
+    return success;
 }
 
 async function closeBets(eventId, gameId) {
