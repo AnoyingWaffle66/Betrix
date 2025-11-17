@@ -130,7 +130,8 @@ public class MongoDBCRUDController
 
     public List<JsonDocument> GetUserEventsAsJson(string userId)
     {
-        var filter = Builders<BsonDocument>.Filter.Eq("users.user_id", userId);
+        var filterBuilder = Builders<BsonDocument>.Filter;
+        var filter = filterBuilder.And(filterBuilder.Eq("users.user_id", userId), filterBuilder.Eq("open", true));
         var projection = Builders<BsonDocument>.Projection.Include("event_id").Include("name").Include("description").Exclude("_id");
 
         var bsonList = _events.Find(filter).Project(projection).ToList();
