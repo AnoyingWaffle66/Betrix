@@ -201,10 +201,17 @@ public class UserHTTPController : ControllerBase
         return StatusCode(200, data);
 
     }
+    
+    [HttpGet]
+    [Route("/bet-status-info/{gameId}")]
+    public async Task<IActionResult> GetBetStatusInfo(string gameId)
+    {
+        return StatusCode(200, new {message = _mongoDBCRUDController.GetGameBetStatusInfo(gameId)});
+    }
 
     [HttpGet]
     [Authorize]
-    [Route("bet-schema/{eventId}/{gameId}")]
+    [Route("/bet-schema/{eventId}/{gameId}")]
     public async Task<IActionResult> GetBetSchema(string eventId, string gameId)
     {
         try

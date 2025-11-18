@@ -228,6 +228,19 @@ public class MongoDBCRUDController
 
     }
 
+    public string GetGameBetStatusInfo(string gameId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("game_id", gameId);
+        var projection = Builders<BsonDocument>.Projection.Include("bet_status_info").Exclude("_id");
+
+        var res = _games.Find(filter).Project(projection).FirstOrDefault();
+        if (res == null) return "";
+        return res.GetValue(0).AsString;
+        
+    }
+
+
+
     public bool AddUserToEvent(string userId, string eventId)
     {
         var startingBalance = GetStartingBalance(eventId);

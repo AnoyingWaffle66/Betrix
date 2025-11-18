@@ -36,12 +36,23 @@ async function getGame(gameId, gameType) {
             "Content-type": "application/json"
         }
     });
+    
+    const betDataUrl = `${BACKEND_URL}/bet-status-info/${gameId}`
+    const betDataRes = await fetch (betDataUrl, {
+        method: "GET",
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            "Content-type": "application/json"
+        }
+    })
 
     const schema = await schemaRes.json();
     const gameData = await gameDataRes.json();
+    const betData = await betDataRes.json();
     const actionURL = `${BACKEND_URL}/bet/${event}/${gameId}`
+    console.log(betData)
 
-    return [gameData, schema, actionURL];
+    return [gameData, schema, actionURL, betData];
 }
 
 export default function Game() {
@@ -104,6 +115,7 @@ export default function Game() {
                         formTitle="Place Bet"
                         schema={gameData[1]}
                         actionURL={gameData[2]}
+                        forUsers={gameData[3]["message"]}
                         finalAction={finalAction}
                     />
                 </div>

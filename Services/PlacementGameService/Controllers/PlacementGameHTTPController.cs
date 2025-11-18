@@ -61,8 +61,18 @@ public class PlacementGameHTTPController : ControllerBase
         var options = new JsonArray();
 
         openData.Options.ToList().ForEach(option => options.Add(option)); ;
+        string betStatusInfo = "Options: " + string.Join(", ", options);
 
-        var returnData = new JsonObject { ["options"] = options };
+        var returnData = new JsonObject() 
+        {
+            {"gameData", new JsonObject()
+                {
+                    {"options", options}
+                }
+            },
+            {"betStatusInfo", betStatusInfo}
+        };
+        
 
         return StatusCode(200, returnData);
 

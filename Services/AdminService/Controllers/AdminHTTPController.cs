@@ -333,10 +333,12 @@ public class adminHTTPController : ControllerBase
             var gameDataResponse = await _httpClient.PostAsync(fullPath, bodyContext);
             gameDataResponse.EnsureSuccessStatusCode();
             var content = await gameDataResponse.Content.ReadAsStringAsync();
-            var gameData = JsonNode.Parse(content)!.AsObject();
+            var resData = JsonNode.Parse(content)!.AsObject();
+            var gameData = resData["gameData"]!.DeepClone().AsObject();
+            var betStatusInfo = gameData["betStatusInfo"]!.DeepClone().AsObject();
 
             if (!_redisCRUDController.CreateBetsData(gameId, gameData)) return StatusCode(500);
-            return _mongoCRUDController.OpenBets(eventId, gameId) ? StatusCode(200) : StatusCode(500);
+            return _mongoCRUDController.OpenBets(eventId, gameId, betStatusInfo) ? StatusCode(200) : StatusCode(500);
 
         }
         catch (HttpRequestException e)

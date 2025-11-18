@@ -128,7 +128,7 @@ async function closeBets(eventId, gameId) {
         await mongoClient.connect();
         const db = mongoClient.db("neubet");
         const events = db.collection("events");
-        var status = await events.updateOne(
+        var evnetStatus = await events.updateOne(
             {
                 "event_id": eventId,
                 "games.game_id": gameId

@@ -5,7 +5,7 @@ import { useState } from "react"
 import { useRouter } from 'next/navigation';
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL
 
-export default function FormGenerator({ schema, formTitle, actionURL, finalAction }) {
+export default function FormGenerator({ schema, formTitle, actionURL, forUsers, finalAction }) {
     const [formData, setFormData] = useState({});
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
@@ -162,6 +162,7 @@ export default function FormGenerator({ schema, formTitle, actionURL, finalActio
             </div>
             {error && <p className="text-red-500 mt-2">{error}</p>}
             <form onSubmit={handleSubmit} className="space-y-4 w-auto">
+                <p className="text-center">{forUsers}</p>
                 {inputLines.map((l, index) => (
 
                     <div key={index}>
