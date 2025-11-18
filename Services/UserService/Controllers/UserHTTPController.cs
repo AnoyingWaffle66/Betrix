@@ -219,7 +219,6 @@ public class UserHTTPController : ControllerBase
             var gameType = _mongoDBCRUDController.GetGameTypeFromEventAndGameIDs(eventId, gameId);
             if (gameType == null) return StatusCode(404);
             var fullPath = await GetURL(gameType, "/schema/bet");
-            Console.WriteLine(fullPath);
             var schemaResponse = await _httpClient.GetAsync(fullPath);
 
             schemaResponse.EnsureSuccessStatusCode();
@@ -274,7 +273,6 @@ public class UserHTTPController : ControllerBase
 
                 var body = ParseBodyAndAppend(reqBodyJson, "gameData", gameData);
                 body["userId"] = userId;
-                Console.WriteLine(body);
                 var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
 
                 var response = await _httpClient.PostAsync(url, bodyContext);
@@ -324,7 +322,6 @@ public class UserHTTPController : ControllerBase
     {
         try
         {
-            Console.WriteLine(gameType);
             var urlResponse = await _httpClient.GetAsync($"http://registryservice:5000/registered/{gameType}/url");
             urlResponse.EnsureSuccessStatusCode();
             var url = await urlResponse.Content.ReadAsStringAsync();

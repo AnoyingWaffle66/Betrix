@@ -189,7 +189,6 @@ public class MongoDBCRUDController
         var dataBson = _events.Find(filter).Project(projection).FirstOrDefault();
         if (dataBson == null) return null!;
         var gameBson = dataBson["games"][0];
-        Console.WriteLine(gameBson);
 
         var data = new
         {

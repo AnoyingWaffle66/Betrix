@@ -107,7 +107,6 @@ public class MongoDBCRUDController
 
         };
 
-        Console.WriteLine(data);
 
         return JsonNode.Parse(data.ToJson())!.AsObject();
 
@@ -320,7 +319,7 @@ public class MongoDBCRUDController
         return res.GetValue(0).AsString;
     }
 
-    public bool OpenBets(string eventId, string gameId, JsonObject betStatusInfo)
+    public bool OpenBets(string eventId, string gameId, string betStatusInfo)
     {
         var filterBuilder = Builders<BsonDocument>.Filter;
         var eventFilter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("games.game_id", gameId));

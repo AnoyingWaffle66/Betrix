@@ -326,7 +326,6 @@ public class adminHTTPController : ControllerBase
             var reqBodyJson = await new StreamReader(reqBody.ReadAsStream()).ReadToEndAsync();
 
             var body = ParseBodyAndAppend(reqBodyJson, "gameData", gameInstancData.RootElement.GetRawText());
-            Console.WriteLine(body.ToJsonString());
 
             var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
 
@@ -335,7 +334,7 @@ public class adminHTTPController : ControllerBase
             var content = await gameDataResponse.Content.ReadAsStringAsync();
             var resData = JsonNode.Parse(content)!.AsObject();
             var gameData = resData["gameData"]!.DeepClone().AsObject();
-            var betStatusInfo = gameData["betStatusInfo"]!.DeepClone().AsObject();
+            var betStatusInfo = resData.ContainsKey("betStatusInfo")? resData["betStatusInfo"]!.DeepClone().ToString() : "";
 
             if (!_redisCRUDController.CreateBetsData(gameId, gameData)) return StatusCode(500);
             return _mongoCRUDController.OpenBets(eventId, gameId, betStatusInfo) ? StatusCode(200) : StatusCode(500);
@@ -407,7 +406,6 @@ public class adminHTTPController : ControllerBase
 
             var body = ParseBodyAndAppend(reqBodyJson, "gameData", gameData.RootElement.GetRawText());
             body["gameBetsData"] = betsData;
-            Console.WriteLine(body.ToString());
 
             var bodyContext = new StringContent(body.ToString(), Encoding.UTF8, "application/json");
 
