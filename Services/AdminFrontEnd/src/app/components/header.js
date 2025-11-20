@@ -34,6 +34,9 @@ export default function Header() {
                         <Link href="/my-events" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">My Events</Link>
                     </li>
                     <li>
+                        <Link href="/users" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">Users</Link>
+                    </li>
+                    <li>
                         <button
                             onClick={handleLogout}
                             className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200"
