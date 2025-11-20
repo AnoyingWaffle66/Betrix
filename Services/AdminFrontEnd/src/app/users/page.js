@@ -101,11 +101,13 @@ export default function Users() {
                 {users.map((u, index) => (
                     <div key={index} className="container flex flex-col justify-center items-start mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
                         <h2 className="text-neuYellow text-3xl">{u.firstName} {u.lastName}</h2>
-                        <p className=""><span className="text-neuYellow">ID:</span> {u.userId}</p>
+                        <p className="my-0"><span className="text-neuYellow">Username:</span> {u.username}</p>
+                        <p className="my-0"><span className="text-neuYellow">Email:</span> {u.email}</p>
+                        <p className="my-0"><span className="text-neuYellow">ID:</span> {u.userId}</p>
                         {u.role == "admin" ? (
-                            <button className="text-black bg-red-500 py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId + ":user"} onClick={changeRole} disabled={loadingUsers[u.userId]}>Make User</button>
+                            <button className="text-black bg-red-500 py-2 mt-5 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId + ":user"} onClick={changeRole} disabled={loadingUsers[u.userId]}>Make User</button>
                         ) : (
-                            <button className="text-black bg-neuYellow py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId + ":admin"} onClick={changeRole} disabled={loadingUsers[u.userId]}>Make Admin</button>
+                            <button className="text-black bg-neuYellow py-2 mt-5 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId + ":admin"} onClick={changeRole} disabled={loadingUsers[u.userId]}>Make Admin</button>
                         )}
                     </div>
                 ))}
