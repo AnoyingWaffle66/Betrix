@@ -19,11 +19,6 @@ export default function Header() {
                             Sign In
                         </Link>
                     </li>
-                    <li>
-                        <Link href="/register" className="text-white text-xl sm:text-md hover:text-neuYellow transition duration-200">
-                            Register
-                        </Link>
-                    </li>
                 </>
             ) : (
                 <>
