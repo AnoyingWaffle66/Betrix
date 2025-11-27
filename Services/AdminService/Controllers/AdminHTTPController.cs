@@ -288,6 +288,20 @@ public class adminHTTPController : ControllerBase
         return _mongoCRUDController.DeleteGameFromEvent(eventId, gameId)? StatusCode(200) : StatusCode(500);
     }
 
+    [Authorize(Roles="admin")]
+    [HttpDelete]
+    [Route("/delete-user/{userId}")]
+    public async Task<IActionResult> DeletUser(string userId)
+    {
+        var user = _dbContext.Users.FirstOrDefault(u => u.UserId == userId);
+        if (user == null) return StatusCode(404, "User not found with that ID");
+        if (!user.IsActive) return StatusCode(409);
+        user.IsActive = false;
+        var status = _dbContext.SaveChanges();
+        return StatusCode(200);
+        
+    }
+
     /// Opens a betting period for a specific game on a specific event
     /// </summary>
     /// <param name="eventId">Guid ID for the event the game is part of</param>

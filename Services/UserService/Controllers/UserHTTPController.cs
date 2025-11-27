@@ -95,7 +95,7 @@ public class UserHTTPController : ControllerBase
         User? user;
         try
         {
-            user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username.ToLower() == loginInfo.Identifier.ToLower() || u.Email.ToLower() == loginInfo.Identifier.ToLower() && u.Password == Utils.GetHashedString(loginInfo.Password));
+            user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username.ToLower() == loginInfo.Identifier.ToLower() || u.Email.ToLower() == loginInfo.Identifier.ToLower() && u.Password == Utils.GetHashedString(loginInfo.Password) && u.IsActive == true);
         }
         catch (MySqlException e)
         {
@@ -109,7 +109,6 @@ public class UserHTTPController : ControllerBase
         }
 
         if (user == null) return StatusCode(401);
-        Console.WriteLine($"here: {_config["JWT_KEY"]}, {_config["JWT_ISSUER"]}, {_config["JWT_AUDIENCE"]}");
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT_KEY"]!));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

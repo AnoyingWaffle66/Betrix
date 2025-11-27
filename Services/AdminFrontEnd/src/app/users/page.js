@@ -42,7 +42,7 @@ export default function Users() {
         var userId = values[0];
         var role = values[1];
         if (!confirm(`Are you sure you want to update user:\n${userId} to ${role}`))
-        setLoadingUsers((prev) => ({ ...prev, [userId]: true }));
+            setLoadingUsers((prev) => ({ ...prev, [userId]: true }));
         const token = document.cookie
             .split('; ')
             .find(c => c.startsWith('jwt='))
@@ -71,7 +71,7 @@ export default function Users() {
             } else if (res.status === 401) {
                 router.push("/");
 
-                
+
             }
         } catch (err) {
             console.error(err);
@@ -81,6 +81,26 @@ export default function Users() {
         }
     }
 
+    const deleteUser = async (e) => {
+        var userId = e.target.value;
+        const token = document.cookie
+            .split('; ')
+            .find(c => c.startsWith('jwt='))
+            ?.split('=')[1];
+
+        var url = `${BACKEND_URL}/delete-user/${userId}`
+        var result = await fetch(url, {
+            method: "DELETE",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "content-type": "application/json"
+            }
+        });
+        
+        if (result.status === 200) window.location.reload()
+        
+
+    }
 
     if (!users) {
         return (
@@ -107,7 +127,10 @@ export default function Users() {
                         {u.role == "admin" ? (
                             <button className="text-black bg-red-500 py-2 mt-5 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId + ":user"} onClick={changeRole} disabled={loadingUsers[u.userId]}>Make User</button>
                         ) : (
-                            <button className="text-black bg-neuYellow py-2 mt-5 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId + ":admin"} onClick={changeRole} disabled={loadingUsers[u.userId]}>Make Admin</button>
+                            <>
+                                <button className="text-black bg-red-500 py-2 mt-5 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId} onClick={deleteUser}> Delete User </button>
+                                <button className="text-black bg-neuYellow py-2 mt-0 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId + ":admin"} onClick={changeRole} disabled={loadingUsers[u.userId]}>Make Admin</button>
+                            </>
                         )}
                     </div>
                 ))}
