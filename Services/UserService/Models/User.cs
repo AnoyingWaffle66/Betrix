@@ -36,9 +36,8 @@ public class User
 
     [Required]
     [Column("isActive")]
-    public bool IsActive { get; set; } = true;
+    public bool IsActive { get; set; }
 
     public User() { }
-
 
 }

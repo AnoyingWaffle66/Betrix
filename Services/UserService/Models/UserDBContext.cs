@@ -23,6 +23,8 @@ public class UserDBContext : DbContext
             entity.HasIndex(u => u.Username)
                 .IsUnique();
             entity.Property(u => u.Password);
+            entity.Property(u => u.IsActive)
+                .HasColumnType("tinyint(1)");
         });
     }
 

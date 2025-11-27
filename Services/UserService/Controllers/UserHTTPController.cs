@@ -66,6 +66,7 @@ public class UserHTTPController : ControllerBase
         }
 
         User user = _mapper.Map<User>(registerData);
+        user.IsActive = true;
 
         user.Password = Utils.GetHashedString(user.Password);
 
@@ -95,7 +96,7 @@ public class UserHTTPController : ControllerBase
         User? user;
         try
         {
-            user = await _dbContext.Users.FirstOrDefaultAsync(u => u.Username.ToLower() == loginInfo.Identifier.ToLower() || u.Email.ToLower() == loginInfo.Identifier.ToLower() && u.Password == Utils.GetHashedString(loginInfo.Password) && u.IsActive == true);
+            user = await _dbContext.Users.FirstOrDefaultAsync(u => (u.Username.ToLower() == loginInfo.Identifier.ToLower() || u.Email.ToLower() == loginInfo.Identifier.ToLower()) && u.Password == Utils.GetHashedString(loginInfo.Password) && u.IsActive == true);
         }
         catch (MySqlException e)
         {
@@ -109,6 +110,7 @@ public class UserHTTPController : ControllerBase
         }
 
         if (user == null) return StatusCode(401);
+        Console.WriteLine(user.IsActive);
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT_KEY"]!));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
