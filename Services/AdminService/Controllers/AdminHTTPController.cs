@@ -49,7 +49,7 @@ public class adminHTTPController : ControllerBase
     {
         var adminId = User.FindFirstValue("sub");
         if (adminId == null) return StatusCode(401);
-        var users = _dbContext.Users.Where(u => u.IsActive == true).Select(u => new {u.UserId, u.Username, u.Email, u.FirstName, u.LastName, u.Role}).OrderByDescending(u => u.Role).ToList();
+        var users = _dbContext.Users.Where(u => u.IsActive == true).Select(u => new {u.UserId, u.Username, u.Email, u.FirstName, u.LastName, u.Role}).OrderByDescending(u => u.Role).ThenBy(u => u.LastName).ToList();
         return StatusCode(200, users);
     }
     
