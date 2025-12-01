@@ -14,6 +14,8 @@ public class RegistryController : IHostedService, IDisposable
     private PeriodicTimer? _timer;
     private Task _completedTask = Task.CompletedTask;
     private readonly IConfiguration _config;
+    
+    private int registerAttmpts = 0;
 
     public RegistryController(IConfiguration config)
     {
@@ -39,11 +41,18 @@ public class RegistryController : IHostedService, IDisposable
         try
         {
             callResponse.EnsureSuccessStatusCode();
+            registerAttmpts = 0;
         }
         catch
         {
             _registered = false;
+            registerAttmpts++;
             Console.WriteLine("Failed to register");
+            if (registerAttmpts >= 10)
+            {
+                Console.WriteLine("To Many Registration Attmpts: Shutting Down...");
+                Environment.Exit(1);
+            }
             return;
         }
 
