@@ -3,6 +3,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Data.Common;
+using System.Diagnostics.Eventing.Reader;
 using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -218,9 +219,29 @@ public class MongoDBCRUDController
         
         var eventStatus = _events.UpdateOne(eventFilter, update);
         var gameStatus = _games.DeleteOne(gameFilter);
+
         
         return (eventStatus.MatchedCount == 1 && eventStatus.ModifiedCount == 1 && gameStatus.DeletedCount == 1);
         
+    }
+    
+    public bool RemoveUserFromAllGames(string userId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("users.user_id", userId);
+        var update = Builders<BsonDocument>.Update.PullFilter("users", Builders<BsonDocument>.Filter.Eq("user_id", userId));
+        
+        var status = _events.UpdateMany(filter, update);
+
+        return ((status.IsAcknowledged && status.MatchedCount > 0 && status.ModifiedCount == status.MatchedCount) || CountUserEvents(userId) == 0);
+    }
+    
+    public int CountUserEvents(string userId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("users.user_id", userId);
+        var count = _events.CountDocuments(filter);
+        
+        return (int) count;
+
     }
 
     public BsonDocument GetGamesForEventAsBson(string eventId)

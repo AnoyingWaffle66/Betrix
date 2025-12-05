@@ -297,7 +297,8 @@ public class adminHTTPController : ControllerBase
         if (user == null) return StatusCode(404, "User not found with that ID");
         if (!user.IsActive) return StatusCode(409);
         user.IsActive = false;
-        var status = _dbContext.SaveChanges();
+        var mongoStatus = _mongoCRUDController.RemoveUserFromAllGames(userId);
+        var userStatus = _dbContext.SaveChanges();
         return StatusCode(200);
         
     }
