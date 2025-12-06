@@ -3,7 +3,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Data.Common;
-using System.Diagnostics.Eventing.Reader;
 using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
