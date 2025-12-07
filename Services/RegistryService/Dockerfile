@@ -9,5 +9,6 @@ RUN apk add curl
 
 COPY . .
 
-# Define the command to run your application
+RUN adduser -D appuser
+USER appuser
 CMD [ "node", "server.js" ]

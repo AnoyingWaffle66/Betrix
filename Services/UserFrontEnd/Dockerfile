@@ -13,4 +13,6 @@ RUN npm run build
 
 EXPOSE 8080
 
+RUN adduser -D appuser
+USER appuser
 CMD ["npm", "run", "start", "--", "-p", "8080"]

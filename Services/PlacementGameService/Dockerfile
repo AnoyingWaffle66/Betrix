@@ -13,4 +13,7 @@ COPY --from=build /App/Properties ./Properties
 
 RUN apt-get update && apt-get install -y curl
 
+
+RUN adduser --disabled-password --gecos "" appuser
+USER appuser
 ENTRYPOINT ["dotnet", "PlacementGameService.dll"]

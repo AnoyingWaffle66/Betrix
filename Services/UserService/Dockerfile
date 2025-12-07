@@ -15,4 +15,6 @@ RUN apt-get update && apt-get install -y curl
 
 EXPOSE 8080
 
+RUN adduser --disabled-password --gecos "" appuser
+USER appuser
 ENTRYPOINT ["dotnet", "UserService.dll"]
