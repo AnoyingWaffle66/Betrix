@@ -7,10 +7,11 @@ services:
       dockerfile: Dockerfile
     container_name: userfrontend
     ports:
-      - 8080:8080
+      - "127.0.0.1:8080:8080"
     read_only: true
     tmpfs:
       - /tmp
+      - /home/appuser/.npm
     cap_drop:
       - ALL
     healthcheck:
@@ -26,10 +27,11 @@ services:
       dockerfile: Dockerfile
     container_name: adminfrontend
     ports:
-      - 8081:8080
+      - "127.0.0.1:8081:8080"
     read_only: true
     tmpfs:
       - /tmp
+      - /home/appuser/.npm
     cap_drop:
       - ALL
     healthcheck:

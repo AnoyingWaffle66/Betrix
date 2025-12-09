@@ -15,8 +15,6 @@ COPY . .
 
 RUN npm run build
 
-EXPOSE 8080
-
 #RUN adduser -D appuser
 RUN adduser --disabled-password --gecos "" appuser
 USER appuser
