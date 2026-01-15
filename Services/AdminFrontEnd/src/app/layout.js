@@ -10,9 +10,6 @@ export const metadata = {
 export default function Layout({ children }) {
   return (
     <html lang="en">
-      <head>
-        <title> Neubet Official </title>
-      </head>
       <body className="bg-neuBlack min-h-screen flex flex-col">
         <Header />
         <main className="flex-1">
