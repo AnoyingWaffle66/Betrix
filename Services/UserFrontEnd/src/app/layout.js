@@ -22,20 +22,3 @@ export default function Layout({ children }) {
     </html>
   );
 }
-/*
-export default function Layout({ children }) {
-  return (
-    <html lang="en">
-      <body className="bg-neuBlack min-h-screen flex flex-col">
-        <Header />
-        <main className="flex-1">
-          <AuthWrap>
-            {children}
-          </AuthWrap>
-        </main>
-        <Footer />
-      </body>
-    </html>
-  );
-}
-*/
