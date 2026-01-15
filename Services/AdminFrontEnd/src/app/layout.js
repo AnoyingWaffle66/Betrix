@@ -3,6 +3,10 @@ import { AuthWrap } from "./AuthWrap"
 import Header from "./components/header"
 import Footer from "./components/footer"
 
+export const metadata = {
+  title: "Neubet Official",
+};
+
 export default function Layout({ children }) {
   return (
     <html lang="en">
