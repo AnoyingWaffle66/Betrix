@@ -178,6 +178,10 @@ services:
   mysql:
     image: mysql:8.0.34
     container_name: mysql
+    deploy:
+      resources:
+        limits:
+          memory: 6G
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     volumes:
@@ -193,11 +197,16 @@ services:
 
   mongodb:
     image: mongo:8.0
+    deploy:
+      resources:
+        limits:
+          memory: 8G
     container_name: mongodb
     environment:
       MONGO_INITDB_DATABASE: neubet
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    command: ["mongod", "--wiredTigerCacheSizeGB", "4"]
     volumes:
       - mongodb_data:/data/db
     networks:
