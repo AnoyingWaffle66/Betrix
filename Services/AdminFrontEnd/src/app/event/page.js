@@ -82,7 +82,7 @@ export default function Event() {
                 .split('; ')
                 .find(c => c.startsWith('jwt='))
                 ?.split('=')[1];
-            
+
             const event = document.cookie
                 .split('; ')
                 .find(c => c.startsWith('currentEventId='))
@@ -95,7 +95,7 @@ export default function Event() {
                     'Authorization': `Bearer ${token}`
                 }
             });
-            
+
             if (res.status == 200) {
                 router.push("/my-events")
             }
@@ -187,6 +187,7 @@ export default function Event() {
             </span>
 
             <div className="container flex flex-col justify-center items-center mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
+                <button className="bg-neuYellow py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-admins" onClick={redirect}>Add Admins</button>
                 <button className="bg-neuYellow py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-game" onClick={redirect}>Add Game</button>
                 <button className="bg-red-600 py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" onClick={closeEvent}>Close Event</button>
             </div>
