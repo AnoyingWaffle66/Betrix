@@ -9,6 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ActionConstraints;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.OpenApi.Validations;
@@ -53,8 +54,21 @@ public class adminHTTPController : ControllerBase
         return StatusCode(200, users);
     }
     
+    [HttpGet]
+    [Authorize(Roles = "admin")]
+    [Route("/sys-admins")]
+    public async Task<IActionResult> GetAdmins()
+    {
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) return StatusCode(401);
+        var admins = _dbContext.Users.Where(u => u.IsActive == true && u.Role == "admin").Select(u => new {u.UserId, u.Username, u.Email, u.FirstName, u.LastName, isEventAdmin = false }).OrderByDescending(u => u.LastName).ToList();
+        return StatusCode(200, admins);
+    }
+
+    
+    
     [HttpPatch]
-    [Authorize(Roles ="admin")]
+    [Authorize(Roles =" admin")]
     [Route("/change-role")]
     public async Task<IActionResult> ChangeStatus([FromBody] RoleChangeDTO roleChangeData)
     {
@@ -65,6 +79,19 @@ public class adminHTTPController : ControllerBase
         user.Role = roleChangeData.Role;
         return _dbContext.SaveChanges() == 1? StatusCode(200): StatusCode(500);
         
+    }
+    
+    [HttpPatch]
+    [Authorize(Roles = "admin")]
+    [Route("/add-admin/{eventId}/{newAdminId}")]
+    public async Task<IActionResult> AddAdminToEvent(string eventId, string newAdminId)
+    {
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) return StatusCode(401);
+        if (!_mongoCRUDController.IsAdminForEvent(eventId, adminId)) return StatusCode(401, "Admin not Admin for given event");
+        if (!_dbContext.Users.Any(u => u.UserId == newAdminId && u.Role == "admin")) return StatusCode(404, "Admin not found with givenID");
+        var success = _mongoCRUDController.AddAdmintoEvent(eventId, adminId);
+        return success ? StatusCode(200) : StatusCode(500);
     }
 
     /// <summary>
@@ -192,7 +219,10 @@ public class adminHTTPController : ControllerBase
     [Route("/close-event/{eventId}")]
     public async Task<IActionResult> CloseEvent(string eventId)
     {
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) return StatusCode(401);
         if (!_mongoCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event Not Found");
+        if (!_mongoCRUDController.IsAdminForEvent(eventId, adminId)) return StatusCode(401, "Admin not Admin for Event");
         if (!_mongoCRUDController.IsEventOpen(eventId)) return StatusCode(409, "Event already Closed");
         return _mongoCRUDController.CloseEvent(eventId) ? StatusCode(200) : StatusCode(500);
     }
@@ -208,6 +238,16 @@ public class adminHTTPController : ControllerBase
         var events = _mongoCRUDController.GetEventsAsJson();
         return StatusCode(200, events);
     }
+    
+    [HttpGet]
+    [Authorize(Roles = "admin")]
+    [Route("/event-admins/{eventId}")]
+    public async Task<IActionResult> GetEventAdmins(string eventId)
+    {
+        if (!_mongoCRUDController.DoesEventExist(eventId)) return StatusCode(404, "Event not found");
+        return StatusCode(200, _mongoCRUDController.GetEventAdmins(eventId));
+    }
+
 
     /// <summary>
     /// Creates a Game of Game Type registerd to the Event with Event ID
@@ -215,8 +255,8 @@ public class adminHTTPController : ControllerBase
     /// <param name="gameType">The type of the Game to be created</param>
     /// <param name="eventId">The event to add the game to</param>
     /// <returns>Status Code and message accurate the outcome of the request</returns>
-    [Authorize(Roles = "admin")]
     [HttpPost]
+    [Authorize(Roles = "admin")]
     [Route("/create-game/{eventId}/{gameType}")]
     public async Task<IActionResult> CreateGame(string eventId, string gameType)
     {

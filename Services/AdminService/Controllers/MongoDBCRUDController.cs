@@ -7,6 +7,7 @@ using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Logging.Abstractions;
 using MongoDB;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -58,6 +59,25 @@ public class MongoDBCRUDController
         var data = _events.Find(filter).FirstOrDefault();
         return data != null;
 
+    }
+    
+    public bool AddAdmintoEvent(string eventId, string adminId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
+        var update = Builders<BsonDocument>.Update.Push("admins", adminId);
+
+        var status = _events.UpdateOne(filter, update);
+
+        return (status.MatchedCount == 1 && status.ModifiedCount == 1);
+    }
+
+    public JsonArray GetEventAdmins(string eventId)
+    {
+        var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
+        var projection = Builders<BsonDocument>.Projection.Include("admins");
+        
+        var admins = _events.Find(filter).Project(projection).FirstOrDefault();
+        return (admins != null)? JsonNode.Parse(admins.ToJson())!.AsObject()["admins"]!.AsArray(): null!;
     }
 
     public List<JsonObject> GetAdminEvents(string adminId)
