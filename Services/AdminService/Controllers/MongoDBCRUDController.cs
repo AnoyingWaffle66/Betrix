@@ -60,11 +60,11 @@ public class MongoDBCRUDController
         return data != null;
 
     }
-    
-    public bool AddAdmintoEvent(string eventId, string adminId)
+
+    public bool AddAdmintoEvent(string eventId, string newAdminId)
     {
         var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
-        var update = Builders<BsonDocument>.Update.Push("admins", adminId);
+        var update = Builders<BsonDocument>.Update.Push("admins", newAdminId);
 
         var status = _events.UpdateOne(filter, update);
 
@@ -75,7 +75,7 @@ public class MongoDBCRUDController
     {
         var filter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
         var projection = Builders<BsonDocument>.Projection.Include("admins");
-        
+
         var admins = _events.Find(filter).Project(projection).FirstOrDefault();
         return (admins != null)? JsonNode.Parse(admins.ToJson())!.AsObject()["admins"]!.AsArray(): null!;
     }
@@ -228,37 +228,37 @@ public class MongoDBCRUDController
         }
 
     }
-    
+
     public bool DeleteGameFromEvent(string eventId, string gameId)
     {
         var eventFilter = Builders<BsonDocument>.Filter.Eq("event_id", eventId);
         var update = Builders<BsonDocument>.Update.PullFilter("games", Builders<BsonDocument>.Filter.Eq("game_id", gameId));
 
         var gameFilter = Builders<BsonDocument>.Filter.Eq("game_id", gameId);
-        
+
         var eventStatus = _events.UpdateOne(eventFilter, update);
         var gameStatus = _games.DeleteOne(gameFilter);
 
-        
+
         return (eventStatus.MatchedCount == 1 && eventStatus.ModifiedCount == 1 && gameStatus.DeletedCount == 1);
-        
+
     }
-    
+
     public bool RemoveUserFromAllGames(string userId)
     {
         var filter = Builders<BsonDocument>.Filter.Eq("users.user_id", userId);
         var update = Builders<BsonDocument>.Update.PullFilter("users", Builders<BsonDocument>.Filter.Eq("user_id", userId));
-        
+
         var status = _events.UpdateMany(filter, update);
 
         return ((status.IsAcknowledged && status.MatchedCount > 0 && status.ModifiedCount == status.MatchedCount) || CountUserEvents(userId) == 0);
     }
-    
+
     public int CountUserEvents(string userId)
     {
         var filter = Builders<BsonDocument>.Filter.Eq("users.user_id", userId);
         var count = _events.CountDocuments(filter);
-        
+
         return (int) count;
 
     }
@@ -315,13 +315,13 @@ public class MongoDBCRUDController
         return null!;
 
     }
-    
+
     public JsonDocument GetAdminGameDataById(string eventId, string gameId)
     {
         var filterBuilder = Builders<BsonDocument>.Filter;
         var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("games.game_id", gameId));
         var projection = Builders<BsonDocument>.Projection.Include("games").Exclude("_id");
-        
+
         var data = _events.Find(filter).Project(projection).FirstOrDefault();
         if (data != null && data.Contains("games"))
         {
@@ -348,12 +348,12 @@ public class MongoDBCRUDController
         return gamesArray[0].AsBsonDocument.GetValue("game_type").AsString;
 
     }
-    
+
     public string GetGameBetStatusInfo(string gameId)
     {
         var filter = Builders<BsonDocument>.Filter.Eq("game_id", gameId);
         var projection = Builders<BsonDocument>.Projection.Include("bet_status_info").Exclude("_id");
-        
+
         var res = _games.Find(filter).Project(projection).FirstOrDefault();
         if (res == null) return "";
         return res.GetValue(0).AsString;
@@ -364,7 +364,7 @@ public class MongoDBCRUDController
         var filterBuilder = Builders<BsonDocument>.Filter;
         var eventFilter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("games.game_id", gameId));
         var eventUpdate = Builders<BsonDocument>.Update.Set("games.$.state", "open");
-        
+
         var gameFilter = Builders<BsonDocument>.Filter.Eq("game_id", gameId);
         var gameUpdate = Builders<BsonDocument>.Update.Set("bet_status_info", betStatusInfo);
 
@@ -373,13 +373,13 @@ public class MongoDBCRUDController
 
         return eventStatus.MatchedCount == 1 && eventStatus.ModifiedCount == 1 && gameStatus.MatchedCount == 1 && gameStatus.ModifiedCount == 1;
     }
-    
+
     public bool  CloseBets(string eventId, string gameId)
     {
         var filterBuilder = Builders<BsonDocument>.Filter;
         var eventFilter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("games.game_id", gameId));
         var eventUpdate = Builders<BsonDocument>.Update.Set("games.$.state", "paused");
-        
+
         var gameFilter = Builders<BsonDocument>.Filter.Eq("game_id", gameId);
         var gameUpdate = Builders<BsonDocument>.Update.Set("bet_status_info", "Betting Is Currently Closed");
 

@@ -41,7 +41,7 @@ public class adminHTTPController : ControllerBase
         _redisCRUDController = redisCRUDController;
         _messageProducer = messageProducer;
     }
-    
+
 
     [HttpGet]
     [Authorize(Roles ="admin")]
@@ -53,7 +53,7 @@ public class adminHTTPController : ControllerBase
         var users = _dbContext.Users.Where(u => u.IsActive == true).Select(u => new {u.UserId, u.Username, u.Email, u.FirstName, u.LastName, u.Role}).OrderByDescending(u => u.Role).ThenBy(u => u.LastName).ToList();
         return StatusCode(200, users);
     }
-    
+
     [HttpGet]
     [Authorize(Roles = "admin")]
     [Route("/sys-admins")]
@@ -65,8 +65,8 @@ public class adminHTTPController : ControllerBase
         return StatusCode(200, admins);
     }
 
-    
-    
+
+
     [HttpPatch]
     [Authorize(Roles =" admin")]
     [Route("/change-role")]
@@ -78,9 +78,9 @@ public class adminHTTPController : ControllerBase
         if (user.Role == roleChangeData.Role) return StatusCode(409, "User Already Specified Role");
         user.Role = roleChangeData.Role;
         return _dbContext.SaveChanges() == 1? StatusCode(200): StatusCode(500);
-        
+
     }
-    
+
     [HttpPatch]
     [Authorize(Roles = "admin")]
     [Route("/add-admin/{eventId}/{newAdminId}")]
@@ -90,7 +90,7 @@ public class adminHTTPController : ControllerBase
         if (adminId == null) return StatusCode(401);
         if (!_mongoCRUDController.IsAdminForEvent(eventId, adminId)) return StatusCode(401, "Admin not Admin for given event");
         if (!_dbContext.Users.Any(u => u.UserId == newAdminId && u.Role == "admin")) return StatusCode(404, "Admin not found with givenID");
-        var success = _mongoCRUDController.AddAdmintoEvent(eventId, adminId);
+        var success = _mongoCRUDController.AddAdmintoEvent(eventId, newAdminId);
         return success ? StatusCode(200) : StatusCode(500);
     }
 
@@ -238,7 +238,7 @@ public class adminHTTPController : ControllerBase
         var events = _mongoCRUDController.GetEventsAsJson();
         return StatusCode(200, events);
     }
-    
+
     [HttpGet]
     [Authorize(Roles = "admin")]
     [Route("/event-admins/{eventId}")]
@@ -317,7 +317,7 @@ public class adminHTTPController : ControllerBase
             return StatusCode(500);
         }
     }
-    
+
     [Authorize(Roles="admin")]
     [HttpDelete]
     [Route("/delete-game/{eventId}/{gameId}")]
@@ -340,7 +340,7 @@ public class adminHTTPController : ControllerBase
         var mongoStatus = _mongoCRUDController.RemoveUserFromAllGames(userId);
         var userStatus = _dbContext.SaveChanges();
         return StatusCode(200);
-        
+
     }
 
     /// Opens a betting period for a specific game on a specific event
