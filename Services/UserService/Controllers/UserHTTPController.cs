@@ -282,6 +282,7 @@ public class UserHTTPController : ControllerBase
 
                 var betDataJson = JsonNode.Parse(betData)!.AsObject();
                 int debit = int.Parse(betDataJson["debit"]!.ToString());
+                if (debit < 0) return StatusCode(400, "Bet Cannot Be Negative");
 
                 if (!_mongoDBCRUDController.UserHasFunds(eventId, userId!, debit)) return StatusCode(409, "Insufficient Funds");
 
