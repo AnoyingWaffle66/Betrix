@@ -65,8 +65,8 @@ export default function MyEvents() {
                                 <h3 className="text-neuYellow">Admins:</h3>
                                 {e.admins.map((a, index) => (
                                     <div key={index}>
-                                        <p>ID: {a.admin_id}</p>
-                                        <p>Name {a.name}</p>
+                                        <p className=""><span className="text-neuYellow">Name:</span> {a.name}</p>
+                                        <p className=""><span className="text-neuYellow">ID:</span> {a.admin_id}</p>
                                     </div>
                                 ))}
                             </div>
