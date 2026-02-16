@@ -54,9 +54,9 @@ export default function CreateEvent() {
 
     return (
         <div className="flex justify-center items-center my-10">
-            <div className="bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
+            <div className="bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
                 <div className="text-center">
-                    <h2 className="text-3xl font-bold text-neuYellow mb-4">Create Event</h2>
+                    <h2 className="text-3xl font-bold text-betrixGreen mb-4">Create Event</h2>
                     {error && <p className="text-red-500 text-center mb-4">{error}</p>}
                 </div>
 
@@ -69,7 +69,7 @@ export default function CreateEvent() {
                             name="eventName"
                             value={eventName}
                             onChange={(e) => setEventName(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="Enter a name for the Event"
                             required
                         />
@@ -81,7 +81,7 @@ export default function CreateEvent() {
                             name="eventDescription"
                             value={eventDescription}
                             onChange={(e) => setEventDescription(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             rows={3}
                             placeholder="Enter a Description for the event"
                             required
@@ -95,14 +95,14 @@ export default function CreateEvent() {
                             value={startingBalance}
                             onChange={(e) => setStartingBalance(e.target.value)}
                             id="startingBalance"
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="100"
                         />
                     </div>
 
                     <button
                         type="submit"
-                        className="w-full bg-neuYellow text-black py-2 rounded-md hover:bg-yellow-500 transition"
+                        className="w-full bg-betrixGreen text-black py-2 rounded-md hover:bg-yellow-500 transition"
                     >
                         Submit
                     </button>

@@ -24,9 +24,9 @@ export default function Register() {
         setPasswordError('');
         setPasswordMatchError('');
 
-        const emailDomainRegex = /^[a-zA-Z0-9._%+-]+@(neumont\.edu|student\.neumont\.edu)$/;
+        const emailDomainRegex = /^[a-zA-Z0-9._%+-]+@(betrixmont\.edu|student\.betrixmont\.edu)$/;
         if (!emailDomainRegex.test(email)) {
-            setEmailError('Please provide a valid Neumont email address (neumont.edu or student.neumont.edu).');
+            setEmailError('Please provide a valid Neumont email address (betrixmont.edu or student.betrixmont.edu).');
             isValid = false;
         }
 
@@ -93,9 +93,9 @@ export default function Register() {
 
     return (
         <div className="flex justify-center items-center my-10">
-            <div className="bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
+            <div className="bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
                 <div className="text-center">
-                    <h2 className="text-3xl font-bold text-neuYellow mb-4">Register</h2>
+                    <h2 className="text-3xl font-bold text-betrixGreen mb-4">Register</h2>
                     {error && <p className="text-red-500 text-center mb-4">{error}</p>}
                 </div>
 
@@ -107,7 +107,7 @@ export default function Register() {
                             id="firstName"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="Enter your first name"
                             required
                         />
@@ -120,7 +120,7 @@ export default function Register() {
                             id="lastName"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="Enter your last name"
                             required
                         />
@@ -133,7 +133,7 @@ export default function Register() {
                             id="username"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="Enter your username"
                             required
                         />
@@ -146,7 +146,7 @@ export default function Register() {
                             id="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="Enter your email"
                             required
                         />
@@ -160,7 +160,7 @@ export default function Register() {
                             id="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="Enter your password"
                             required
                         />
@@ -174,7 +174,7 @@ export default function Register() {
                             id="confirmPassword"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="Confirm your password"
                             required
                         />
@@ -184,7 +184,7 @@ export default function Register() {
                     <div className="mt-6">
                         <button
                             type="submit"
-                            className="w-full bg-neuYellow text-black py-2 rounded-md hover:bg-yellow-500 transition"
+                            className="w-full bg-betrixGreen text-black py-2 rounded-md hover:bg-yellow-500 transition"
                         >
                             Register
                         </button>
@@ -194,7 +194,7 @@ export default function Register() {
                 <div className="mt-4 text-center">
                     <p className="text-sm text-white">
                         Already have an account?{' '}
-                        <a href="/signin" className="text-neuYellow hover:text-yellow-500">Sign In</a>
+                        <a href="/signin" className="text-betrixGreen hover:text-yellow-500">Sign In</a>
                     </p>
                 </div>
             </div>

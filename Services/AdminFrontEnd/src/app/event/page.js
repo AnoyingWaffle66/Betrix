@@ -135,7 +135,7 @@ export default function Event() {
         router.push("/game")
     }
 
-    if (!allData) return <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl my-10">Loading...</h1>
+    if (!allData) return <h1 className="text-betrixGreen text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl my-10">Loading...</h1>
 
     if (typeof (allData[1]) == "number") {
         switch (allData[1]) {
@@ -153,7 +153,7 @@ export default function Event() {
         return (
             <div>
                 <span className="flex justify-center items-center m-10">
-                    <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Event Could Not Be Found</h1>
+                    <h1 className="text-betrixGreen text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Event Could Not Be Found</h1>
                 </span>
                 <div className="container flex flex-col justify-center items-center mx-auto space-y-5">
                     <p className="text-center text-white text-xl">No Current Games</p>
@@ -165,47 +165,47 @@ export default function Event() {
     return (
         <div>
             <span className="flex justify-center items-center m-10">
-                <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Event Data</h1>
+                <h1 className="text-betrixGreen text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Event Data</h1>
             </span>
-            <div className="container flex flex-col justify-center items-stary mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
-                <h2 className="text-neuYellow text-3xl self-center">{allData[1].event_name.toUpperCase()}</h2>
+            <div className="container flex flex-col justify-center items-stary mx-auto bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
+                <h2 className="text-betrixGreen text-3xl self-center">{allData[1].event_name.toUpperCase()}</h2>
                 <p className="text-white text-xl">{allData[1].event_description}</p>
                 <p className="text-xl">User Starting Balance: ${allData[1].starting_balance}</p>
-                <h2 className="text-neuYellow text-2xl self-center">Registered Users</h2>
+                <h2 className="text-betrixGreen text-2xl self-center">Registered Users</h2>
                 {allData[1].users.map((u, index) => (
                     <div key={index}>
-                        <p className=""><span className="text-neuYellow">Name:</span> {u.name}</p>
-                        <p className=""><span className="text-neuYellow">ID:</span> {u.user_id}</p>
-                        <p className=""><span className="text-neuYellow">Current Balance</span> ${u.balance}</p>
+                        <p className=""><span className="text-betrixGreen">Name:</span> {u.name}</p>
+                        <p className=""><span className="text-betrixGreen">ID:</span> {u.user_id}</p>
+                        <p className=""><span className="text-betrixGreen">Current Balance</span> ${u.balance}</p>
                     </div>
                 ))}
             </div>
 
 
             <span className="flex justify-center items-center m-10">
-                <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Manage Event</h1>
+                <h1 className="text-betrixGreen text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Manage Event</h1>
             </span>
 
-            <div className="container flex flex-col justify-center items-center mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
-                <button className="bg-neuYellow py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-admins" onClick={redirect}>Add Admins</button>
-                <button className="bg-neuYellow py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-game" onClick={redirect}>Add Game</button>
+            <div className="container flex flex-col justify-center items-center mx-auto bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
+                <button className="bg-betrixGreen py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-admins" onClick={redirect}>Add Admins</button>
+                <button className="bg-betrixGreen py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-game" onClick={redirect}>Add Game</button>
                 <button className="bg-red-600 py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" onClick={closeEvent}>Close Event</button>
             </div>
 
             <span className="flex justify-center items-center m-10">
-                <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Event Games</h1>
+                <h1 className="text-betrixGreen text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">Event Games</h1>
             </span>
 
             <div className="container flex flex-col justify-center items-center mx-auto space-y-5" >
                 {allData[0].map((g, index) => (
-                    <div key={index} className="container flex flex-col justify-center items-start mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
-                        <h2 className="text-neuYellow text-3xl">{g.game_name.toUpperCase()}</h2>
-                        <p className="text-neuYellow">ID: {g.game_id}</p>
-                        <p className="text-neuYellow">TYPE: {g.game_type}</p>
+                    <div key={index} className="container flex flex-col justify-center items-start mx-auto bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
+                        <h2 className="text-betrixGreen text-3xl">{g.game_name.toUpperCase()}</h2>
+                        <p className="text-betrixGreen">ID: {g.game_id}</p>
+                        <p className="text-betrixGreen">TYPE: {g.game_type}</p>
                         <p className="">{g.game_description}</p>
                         <h3 className="my-1">Rules:</h3>
                         <p className="">{g.game_rules}</p>
-                        <button className="text-black bg-neuYellow py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id + ":" + g.game_type} onClick={goToGame}>Go To Game</button>
+                        <button className="text-black bg-betrixGreen py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id + ":" + g.game_type} onClick={goToGame}>Go To Game</button>
                         <button className="text-black bg-red-500 py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id} onClick={deleteGame}>Delete Game</button>
                     </div>
                 ))}

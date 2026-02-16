@@ -57,9 +57,9 @@ export default function Signin() {
 
     return (
         <div className="flex justify-center items-center my-10">
-            <div className="bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
+            <div className="bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
                 <div className="text-center">
-                    <h2 className="text-3xl font-bold text-neuYellow mb-4">Sign In</h2>
+                    <h2 className="text-3xl font-bold text-betrixGreen mb-4">Sign In</h2>
                     {error && <p className="text-red-500 text-center mb-4">{error}</p>}
                 </div>
 
@@ -72,7 +72,7 @@ export default function Signin() {
                             name="identifier"
                             value={identifier}
                             onChange={(e) => setIdentifier(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="Enter your username or email"
                             required
                         />
@@ -86,7 +86,7 @@ export default function Signin() {
                             name="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-neuYellow"
+                            className="w-full px-4 py-2 border border-gray-700 bg-white text-black rounded-md focus:outline-none focus:ring-2 focus:ring-betrixGreen"
                             placeholder="Enter your password"
                             required
                         />
@@ -104,7 +104,7 @@ export default function Signin() {
 
                     <button
                         type="submit"
-                        className="w-full bg-neuYellow text-black py-2 rounded-md hover:bg-yellow-500 transition"
+                        className="w-full bg-betrixGreen text-black py-2 rounded-md hover:bg-yellow-500 transition"
                     >
                         Sign In
                     </button>

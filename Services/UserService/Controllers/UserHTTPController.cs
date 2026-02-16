@@ -51,7 +51,7 @@ public class UserHTTPController : ControllerBase
         try
         {
             if (_dbContext.Users.Any(u => u.Email.ToLower() == registerData.Email.ToLower() || u.Username.ToLower() == registerData.Username.ToLower())) return StatusCode(409, "User exists with given Username or Email");
-            if (!Regex.IsMatch(registerData.Email.Trim(), @"^[^@\s]+@(student\.)?neumont\.edu$", RegexOptions.IgnoreCase)) return StatusCode(422, "Email not part of the correct domain");
+            if (!Regex.IsMatch(registerData.Email.Trim(), @"^[^@\s]+@(student\.)?betrixmont\.edu$", RegexOptions.IgnoreCase)) return StatusCode(422, "Email not part of the correct domain");
             if (!Regex.IsMatch(registerData.Password, @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*\W).{8,}$")) return StatusCode(400, "Password does not meet requirements");
         }
         catch (MySqlException e)

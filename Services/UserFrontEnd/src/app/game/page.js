@@ -85,7 +85,7 @@ export default function Game() {
 
     if (!gameData) {
         return (
-            <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl my-10">
+            <h1 className="text-betrixGreen text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl my-10">
                 Loading...
             </h1>
         );
@@ -97,12 +97,12 @@ export default function Game() {
         <div className="space-y-6">
             <div>
                 <span className="flex justify-center items-center m-10">
-                    <h1 className="text-neuYellow text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">
+                    <h1 className="text-betrixGreen text-center xl:text-8xl lg:text-6xl sm:text-4xl text-2xl">
                         Game Data
                     </h1>
                 </span>
-                <div className="container flex flex-col justify-center items-center mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
-                    <h2 className="text-neuYellow text-3xl">{gameData[0].name.toUpperCase()}</h2>
+                <div className="container flex flex-col justify-center items-center mx-auto bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
+                    <h2 className="text-betrixGreen text-3xl">{gameData[0].name.toUpperCase()}</h2>
                     <h3 className="text-white text-xl">{gameData[0].description}</h3>
                     <h3 className="text-white text-xl self-start my-2">Rules:</h3>
                     <h4 className="text-white text-lg">{gameData[0].rules}</h4>
@@ -110,7 +110,7 @@ export default function Game() {
             </div>
 
             <div className="container flex flex-col justify-center items-center mx-auto space-y-5">
-                <div className="flex flex-col justify-center items-start mx-auto bg-neuGrey p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
+                <div className="flex flex-col justify-center items-start mx-auto bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
                     <FormGenerator
                         formTitle="Place Bet"
                         schema={gameData[1]}

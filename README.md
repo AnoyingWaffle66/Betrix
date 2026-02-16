@@ -1,7 +1,6 @@
 # Betrix
 
-Betrix is a system designed to assist the Neumont Casino Club in running events and automating the handling of "money".  
-It manages games, user logins, and related services, all containerized via Docker.
+Betrix is an automated system for handling the virtual betting of local games. Betrix never handles any real money or items of value. Betrix should never be used to facilitate actual gambling beyond friendly competition.
 
 ## Features
 - MongoDB, MySQL, Redis database containers for data persistence.
@@ -41,5 +40,5 @@ MIT License
 
 ## Contact
 
-For questions or help, contact Matthew Stratton or the Neumont Casino Club team.
+For questions or help, contact Matthew Stratton
 

@@ -1,19 +1,18 @@
 openapi: 3.0.3
 info:
-  title: NeuBet API
+  title: Betrix API
   description: >
-    NeuBet is the system used by Neumont Casino Club to assist in running events
-    and automatically handling money transactions.
+    Betrix is a system used to handle virtual betting
   version: 1.0.0
 servers:
-  - url: https://neubet.eswizard.com
-    description: Production server for NeuBet (all requests proxy through Nginx)
+  - url: https://betrixbet.eswizard.com
+    description: Production server for Betrix (all requests proxy through Nginx)
 paths:
   /:
     get:
       summary: Frontend entry point
       description: >
-        Serves the NeuBet frontend application. Typically handled by Nginx proxy to the FrontEnd service.
+        Serves the Betrix frontend application. Typically handled by Nginx proxy to the FrontEnd service.
       responses:
         '200':
           description: Frontend served successfully

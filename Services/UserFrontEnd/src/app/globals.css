@@ -1,9 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-    --color-neuYellow: #FFDD00;
-    --color-neuBlack: #1F1F1F; 
-    --color-neuGrey: #333333;
-    --color-white: #FFFFFF;
-
+    --color-betrixGreen: #1DB954;       /* primary green for headers/buttons */
+    --color-betrixBrightGreen: #39FF14; /* hover/active states */
+    --color-betrixBlack: #000000;       /* main background */
+    --color-betrixDarkGray: #121212;    /* panel/card backgrounds */
+    --color-white: #FFFFFF;             /* main text */
+    --color-betrixLightGray: #E0E0E0;  /* secondary text */
+    --color-betrixRed: #E74C3C;        /* destructive actions */
 }

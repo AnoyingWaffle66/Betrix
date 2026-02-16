@@ -15,7 +15,7 @@ export default function Header() {
             {isOnUnAuthed ? (
                 <>
                     <li>
-                        <Link href="/signin" className="text-white text-xl sm:text-md hover:text-neuYellow transition duration-200">
+                        <Link href="/signin" className="text-white text-xl sm:text-md hover:text-betrixGreen transition duration-200">
                             Sign In
                         </Link>
                     </li>
@@ -23,18 +23,18 @@ export default function Header() {
             ) : (
                 <>
                     <li>
-                        <Link href="/" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">Home</Link>
+                        <Link href="/" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-betrixGreen transition duration-200">Home</Link>
                     </li>
                     <li>
-                        <Link href="/my-events" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">My Events</Link>
+                        <Link href="/my-events" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-betrixGreen transition duration-200">My Events</Link>
                     </li>
                     <li>
-                        <Link href="/users" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200">Users</Link>
+                        <Link href="/users" className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-betrixGreen transition duration-200">Users</Link>
                     </li>
                     <li>
                         <button
                             onClick={handleLogout}
-                            className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-neuYellow transition duration-200"
+                            className="text-white xl:text-3xl md:text-xl sm:text-md hover:text-betrixGreen transition duration-200"
                         >
                             Log Out
                         </button>
@@ -49,12 +49,12 @@ export default function Header() {
             {isOnUnAuthed ? (
                 <>
                     <li>
-                        <Link href="/signin" className="text-white text-xl hover:text-neuYellow transition duration-200">
+                        <Link href="/signin" className="text-white text-xl hover:text-betrixGreen transition duration-200">
                             Sign In
                         </Link>
                     </li>
                     <li>
-                        <Link href="/register" className="text-white text-xl hover:text-neuYellow transition duration-200">
+                        <Link href="/register" className="text-white text-xl hover:text-betrixGreen transition duration-200">
                             Register
                         </Link>
                     </li>
@@ -62,18 +62,18 @@ export default function Header() {
             ) : (
                 <>
                     <li>
-                        <Link href="/" className="text-white text-xl hover:text-neuYellow transition duration-200">Home</Link>
+                        <Link href="/" className="text-white text-xl hover:text-betrixGreen transition duration-200">Home</Link>
                     </li>
                     <li>
-                        <Link href="/my-events" className="text-white text-xl hover:text-neuYellow transition duration-200">My Events</Link>
+                        <Link href="/my-events" className="text-white text-xl hover:text-betrixGreen transition duration-200">My Events</Link>
                     </li>
                     <li>
-                        <Link href="/users" className="text-white text-xl hover:text-neuYellow transition duration-200">Users</Link>
+                        <Link href="/users" className="text-white text-xl hover:text-betrixGreen transition duration-200">Users</Link>
                     </li>
                     <li>
                         <button
                             onClick={handleLogout}
-                            className="text-white text-xl hover:text-neuYellow transition duration-200"
+                            className="text-white text-xl hover:text-betrixGreen transition duration-200"
                         >
                             Log Out
                         </button>
@@ -85,18 +85,18 @@ export default function Header() {
 
     return (
         <header>
-            <nav className="bg-neuGrey w-full flex flex-col md:flex-row items-center justify-between px-6 py-4">
+            <nav className="bg-betrixDarkGray w-full flex flex-col md:flex-row items-center justify-between px-6 py-4">
                 <div className="flex items-center justify-between w-full md:w-auto">
                     <Link href="/">
                         <div className="flex items-center space-x-3">
                             <Image
-                                src="/images/neubet.png"
+                                src="/images/betrixbet.png"
                                 alt="Casino Club Logo"
                                 width={60}
                                 height={60}
                             />
-                            <span className="text-4xl font-bold text-neuYellow">
-                                NeuBet
+                            <span className="text-4xl font-bold text-betrixGreen">
+                                Betrix
                             </span>
                         </div>
                     </Link>

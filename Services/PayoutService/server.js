@@ -93,7 +93,7 @@ async function updateUsers(bets, eventId) {
     var success = false;
     try {
         await mongoClient.connect();
-        const db = mongoClient.db("neubet");
+        const db = mongoClient.db("betrixbet");
         const events = db.collection("events");
 
         for (var userId in bets) {
@@ -126,7 +126,7 @@ async function updateUsers(bets, eventId) {
 async function closeBets(eventId, gameId) {
     try {
         await mongoClient.connect();
-        const db = mongoClient.db("neubet");
+        const db = mongoClient.db("betrixbet");
         const events = db.collection("events");
         var evnetStatus = await events.updateOne(
             {
