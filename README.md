@@ -1,6 +1,6 @@
-# NeuBet
+# Betrix
 
-NeuBet is a system designed to assist the Neumont Casino Club in running events and automating the handling of "money".  
+Betrix is a system designed to assist the Neumont Casino Club in running events and automating the handling of "money".  
 It manages games, user logins, and related services, all containerized via Docker.
 
 ## Features
