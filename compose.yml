@@ -1,7 +1,7 @@
 services:
 
   user-front-end:
-    image: betrixbet/user-front-end:latest
+    image: betrix/user-front-end:latest
     build:
       context: ./Services/UserFrontEnd/
       dockerfile: Dockerfile
@@ -21,7 +21,7 @@ services:
       retries: 5
 
   admin-front-end:
-    image: betrixbet/admin-front-end:latest
+    image: betrix/admin-front-end:latest
     build:
       context: ./Services/AdminFrontEnd/
       dockerfile: Dockerfile
@@ -42,7 +42,7 @@ services:
 
 
   user-service:
-    image: betrixbet/user-service:latest
+    image: betrix/user-service:latest
     build:
       context: ./Services/UserService/
       dockerfile: Dockerfile
@@ -56,7 +56,7 @@ services:
       mongodb:
         condition: service_healthy
     networks:
-      - betrixbet-network
+      - betrix-network
     read_only: true
     tmpfs:
       - /tmp
@@ -71,7 +71,7 @@ services:
       retries: 5
       
   admin-service:
-    image: betrixbet/admin-service:latest
+    image: betrix/admin-service:latest
     build:
       context: ./Services/AdminService/
       dockerfile: Dockerfile
@@ -87,7 +87,7 @@ services:
       payout-service:
         condition: service_healthy
     networks:
-      - betrixbet-network
+      - betrix-network
     read_only: true
     tmpfs:
       - /tmp
@@ -102,7 +102,7 @@ services:
       retries: 5
 
   placement-game-service:
-    image: betrixbet/placement-game-service:latest
+    image: betrix/placement-game-service:latest
     build:
       context: ./Services/PlacementGameService/
       dockerfile: Dockerfile
@@ -116,7 +116,7 @@ services:
       registry-service:
         condition: service_healthy
     networks:
-      - betrixbet-network
+      - betrix-network
     read_only: true
     tmpfs:
       - /tmp
@@ -131,7 +131,7 @@ services:
       retries: 5
 
   payout-service:
-    image: betrixbet/payout-service:latest
+    image: betrix/payout-service:latest
     build:
       context: ./Services/PayoutService/
       dockerfile: Dockerfile
@@ -142,7 +142,7 @@ services:
       mongodb:
         condition: service_healthy
     networks:
-      - betrixbet-network
+      - betrix-network
     read_only: true
     tmpfs:
       - /tmp
@@ -155,7 +155,7 @@ services:
       retries: 5
 
   registry-service:
-    image: betrixbet/registry-service:latest
+    image: betrix/registry-service:latest
     build:
       context: ./Services/RegistryService/
       dockerfile: Dockerfile
@@ -163,7 +163,7 @@ services:
     env_file:
       - ./Services/RegistryService/.env
     networks:
-      - betrixbet-network
+      - betrix-network
     read_only: true
     tmpfs:
       - /tmp
@@ -188,7 +188,7 @@ services:
       - mysql_data:/var/lib/mysql
       - ./Databases/MySQL/MysqlInit.sql:/docker-entrypoint-initdb.d/MysqlInit.sql:ro
     networks:
-      - betrixbet-network
+      - betrix-network
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
@@ -203,14 +203,14 @@ services:
           memory: 8G
     container_name: mongodb
     environment:
-      MONGO_INITDB_DATABASE: betrixbet
+      MONGO_INITDB_DATABASE: betrix
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
     command: ["mongod", "--wiredTigerCacheSizeGB", "4"]
     volumes:
       - mongodb_data:/data/db
     networks:
-      - betrixbet-network
+      - betrix-network
     healthcheck:
       test:
         ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')", "-u", "${MONGO_INITDB_ROOT_USERNAME}", "-p", "${MONGO_INITDB_ROOT_PASSWORD}", "--authenticationDatabase", "admin" ]
@@ -225,7 +225,7 @@ services:
     volumes:
       - redis_data:/data
     networks:
-      - betrixbet-network
+      - betrix-network
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 10s
@@ -245,7 +245,7 @@ services:
     ports:
       - "${NGINX_PORT}:80"
     networks:
-      - betrixbet-network
+      - betrix-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost/health"]
       interval: 30s
@@ -260,5 +260,5 @@ volumes:
   redis_data:
 
 networks:
-  betrixbet-network:
+  betrix-network:
     driver: bridge
