@@ -184,7 +184,7 @@ export default function Register() {
                     <div className="mt-6">
                         <button
                             type="submit"
-                            className="w-full bg-betrixGreen text-black py-2 rounded-md hover:bg-yellow-500 transition"
+                            className="w-full bg-betrixGreen text-black py-2 rounded-md hover:bg-betrixBrightGreen transition"
                         >
                             Register
                         </button>
@@ -194,7 +194,7 @@ export default function Register() {
                 <div className="mt-4 text-center">
                     <p className="text-sm text-white">
                         Already have an account?{' '}
-                        <a href="/signin" className="text-betrixGreen hover:text-yellow-500">Sign In</a>
+                        <a href="/signin" className="text-betrixGreen hover:text-betrixBrightGree">Sign In</a>
                     </p>
                 </div>
             </div>

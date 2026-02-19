@@ -103,7 +103,7 @@ export default function Signin() {
 
                     <button
                         type="submit"
-                        className="w-full bg-betrixGreen text-black py-2 rounded-md hover:bg-yellow-500 transition"
+                        className="w-full bg-betrixGreen text-black py-2 rounded-md hover:bg-betrixBrightGreen transition"
                     >
                         Sign In
                     </button>
@@ -112,7 +112,7 @@ export default function Signin() {
                 <div className="mt-4 text-center">
                     <p className="text-sm text-white">
                         Don't have an account?{' '}
-                        <a href="/register" className="text-betrixGreen hover:text-yellow-500">Register</a>
+                        <a href="/register" className="text-betrixGreen hover:text-betrixBrightGreen">Register</a>
                     </p>
                 </div>
             </div>
