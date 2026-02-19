@@ -70,12 +70,12 @@ export default function MyEvents() {
                                     </div>
                                 ))}
                             </div>
-                            <button className="text-black bg-betrixGreen py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={e.event_id} onClick={makeCurrentEvent}>Go To event</button>
+                            <button className="text-black bg-betrixGreen hover:bg-betrixBrightGreen transition py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={e.event_id} onClick={makeCurrentEvent}>Go To event</button>
                         </div>
                     ))}
 
                     <div className="flex flex-col space-y-5 justify-center items-center my-10 mx-auto w-7/24">
-                        <button className="bg-betrixGreen py-5 w-full rounded-lg xl:text-6xl lg:text-4xl sm:text-2xl text-lg cursor-pointer" value="/create-event" onClick={redirect}>Create Event</button>
+                        <button className="bg-betrixGreen hover:bg-betrixBrightGreen transition py-5 w-full rounded-lg xl:text-6xl lg:text-4xl sm:text-2xl text-lg cursor-pointer" value="/create-event" onClick={redirect}>Create Event</button>
                     </div>
                 </div>
             </div>

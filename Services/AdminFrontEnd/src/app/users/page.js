@@ -96,9 +96,9 @@ export default function Users() {
                 "content-type": "application/json"
             }
         });
-        
+
         if (result.status === 200) window.location.reload()
-        
+
 
     }
 
@@ -129,7 +129,7 @@ export default function Users() {
                         ) : (
                             <>
                                 <button className="text-black bg-red-500 py-2 mt-5 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId} onClick={deleteUser}> Delete User </button>
-                                <button className="text-black bg-betrixGreen py-2 mt-0 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId + ":admin"} onClick={changeRole} disabled={loadingUsers[u.userId]}>Make Admin</button>
+                                <button className="text-black bg-betrixGreen hover:bg-betrixBrightGreen transition py-2 mt-0 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={u.userId + ":admin"} onClick={changeRole} disabled={loadingUsers[u.userId]}>Make Admin</button>
                             </>
                         )}
                     </div>

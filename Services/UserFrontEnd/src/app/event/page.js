@@ -131,7 +131,7 @@ export default function Event() {
                         <p className="">{g.game_description}</p>
                         <h3 className="my-1">Rules:</h3>
                         <p className="">{g.game_rules}</p>
-                        <button className="text-black bg-betrixGreen py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id + ":" + g.game_type} onClick={goToGame}>Go To Game</button>
+                        <button className="text-black bg-betrixGreen hover:bg-betrixBrightGreen transition py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id + ":" + g.game_type} onClick={goToGame}>Go To Game</button>
                     </div>
                 ))}
 

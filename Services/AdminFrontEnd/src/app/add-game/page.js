@@ -86,7 +86,7 @@ export default function AddGame() {
                 <div className="container flex flex-col justify-center items-center mx-auto bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
                     <h1 className="text-betrixGreen text-center xl:text-4xl lg:text-2xl sm:text-xl text-md">Select Game Type</h1>
                     {games.map((g, index) => (
-                        <button key={index} className="text-black bg-betrixGreen py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g} onClick={generateSchema}>{g}</button>
+                        <button key={index} className="text-black bg-betrixGreen hover:bg-betrixBrightGreen transition py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g} onClick={generateSchema}>{g}</button>
                     ))}
                 </div>
 
@@ -102,7 +102,7 @@ export default function AddGame() {
             <div className="container flex flex-col justify-center items-center mx-auto bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6 text-white">
                 <h1 className="text-betrixGreen text-center xl:text-4xl lg:text-2xl sm:text-xl text-md">Select Game Type</h1>
                 {games.map((g, index) => (
-                    <button key={index} className="text-black bg-betrixGreen py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g} onClick={generateSchema}>{g}</button>
+                    <button key={index} className="text-black bg-betrixGreen hover:bg-betrixBrightGreen transition py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g} onClick={generateSchema}>{g}</button>
                 ))}
             </div>
 

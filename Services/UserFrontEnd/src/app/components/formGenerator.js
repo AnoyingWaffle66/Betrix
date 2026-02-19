@@ -173,7 +173,7 @@ export default function FormGenerator({ schema, formTitle, actionURL, forUsers, 
 
                 <button
                     type="submit"
-                    className="w-full bg-betrixGreen text-black py-2 rounded-md hover:bg-betrixBrightGreen transition"
+                    className="w-full bg-betrixGreen hover:bg-betrixBrightGreen transition text-black py-2 rounded-md hover:bg-betrixBrightGreen transition"
                 >
                     Submit
                 </button>

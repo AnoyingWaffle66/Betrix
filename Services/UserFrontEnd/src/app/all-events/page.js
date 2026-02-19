@@ -80,7 +80,7 @@ export default function AllEvents() {
                         {e.isRegistered ? (
                             <p className="text-black bg-green-600 py-2 w-10/11 rounded-md text-xl text-center shadow-xl self-center">Already Registered</p>
                         ) : (
-                            <button className="text-black bg-betrixGreen py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={e.eventId} onClick={register} disabled={loadingEvents[e.event_id]}>Register To Event</button>
+                            <button className="text-black bg-betrixGreen hover:bg-betrixBrightGreen transition py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={e.eventId} onClick={register} disabled={loadingEvents[e.event_id]}>Register To Event</button>
                         )}
                     </div>
                 ))}

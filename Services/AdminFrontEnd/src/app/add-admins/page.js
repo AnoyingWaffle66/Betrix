@@ -132,7 +132,7 @@ export default function AddAdmins() {
                             {eventAdmins.find(ea => ea == a.userId) != null?(
                                 <div></div>
                             ) : (
-                                <button className="text-black bg-betrixGreen py-2 mt-5 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={a.userId} onClick={addAdmin} disabled={loadingAdmins[a.userId]}>Add Admin</button>
+                                <button className="text-black bg-betrixGreen hover:bg-betrixBrightGreen transition py-2 mt-5 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={a.userId} onClick={addAdmin} disabled={loadingAdmins[a.userId]}>Add Admin</button>
                             )}
                         </div>
                     ))}

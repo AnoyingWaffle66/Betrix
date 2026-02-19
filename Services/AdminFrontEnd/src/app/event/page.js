@@ -187,8 +187,8 @@ export default function Event() {
             </span>
 
             <div className="container flex flex-col justify-center items-center mx-auto bg-betrixDarkGray p-8 rounded-lg shadow-xl max-w-md w-full space-y-6">
-                <button className="bg-betrixGreen py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-admins" onClick={redirect}>Add Admins</button>
-                <button className="bg-betrixGreen py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-game" onClick={redirect}>Add Game</button>
+                <button className="bg-betrixGreen hover:bg-betrixBrightGreen transition py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-admins" onClick={redirect}>Add Admins</button>
+                <button className="bg-betrixGreen hover:bg-betrixBrightGreen transition py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" value="/add-game" onClick={redirect}>Add Game</button>
                 <button className="bg-red-600 py-5 w-10/11 rounded-lg xl:text-4xl lg:text-2xl sm:text-xl text-sm cursor-pointer" onClick={closeEvent}>Close Event</button>
             </div>
 
@@ -205,7 +205,7 @@ export default function Event() {
                         <p className="">{g.game_description}</p>
                         <h3 className="my-1">Rules:</h3>
                         <p className="">{g.game_rules}</p>
-                        <button className="text-black bg-betrixGreen py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id + ":" + g.game_type} onClick={goToGame}>Go To Game</button>
+                        <button className="text-black bg-betrixGreen hover:bg-betrixBrightGreen transition py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id + ":" + g.game_type} onClick={goToGame}>Go To Game</button>
                         <button className="text-black bg-red-500 py-2 w-10/11 rounded-md text-xl shadow-xl self-center cursor-pointer" value={g.game_id} onClick={deleteGame}>Delete Game</button>
                     </div>
                 ))}
