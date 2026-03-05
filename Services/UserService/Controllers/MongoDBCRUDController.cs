@@ -18,8 +18,8 @@ public class MongoDBCRUDController
     public MongoDBCRUDController(IConfiguration config)
     {
         _config = config;
-        _mongoDBClient = new MongoClient($"mongodb://{_config["MONGO_INITDB_ROOT_USERNAME"]}:{_config["MONGO_INITDB_ROOT_PASSWORD"]}@mongodb:{_config["MONGODB_PORT"]}/betrixbet?authSource=admin");
-        _database = _mongoDBClient.GetDatabase("betrixbet");
+        _mongoDBClient = new MongoClient($"mongodb://{_config["MONGO_INITDB_ROOT_USERNAME"]}:{_config["MONGO_INITDB_ROOT_PASSWORD"]}@mongodb:{_config["MONGODB_PORT"]}/betrix?authSource=admin");
+        _database = _mongoDBClient.GetDatabase("betrix");
         _events = _database.GetCollection<BsonDocument>("events");
         _games = _database.GetCollection<BsonDocument>("games");
     }

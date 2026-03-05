@@ -24,9 +24,9 @@ export default function Register() {
         setPasswordError('');
         setPasswordMatchError('');
 
-        const emailDomainRegex = /^[a-zA-Z0-9._%+-]+@(betrixmont\.edu|student\.betrixmont\.edu)$/;
+        const emailDomainRegex = /^[a-zA-Z0-9._%+-]+@(neumont\.edu|student\.neumont\.edu)$/;
         if (!emailDomainRegex.test(email)) {
-            setEmailError('Please provide a valid Neumont email address (betrixmont.edu or student.betrixmont.edu).');
+            setEmailError('Please provide a valid Neumont email address (neumont.edu or student.neumont.edu).');
             isValid = false;
         }
 
