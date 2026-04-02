@@ -196,17 +196,14 @@ services:
       retries: 5
 
   mongodb:
-    image: mongo:8.0
-    deploy:
-      resources:
-        limits:
-          memory: 8G
+    image: mongo:7.0
+    mem_limit: 4g
     container_name: mongodb
     environment:
       MONGO_INITDB_DATABASE: betrix
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
-    command: ["mongod", "--wiredTigerCacheSizeGB", "4"]
+    command: ["mongod", "--wiredTigerCacheSizeGB", "2"]
     volumes:
       - mongodb_data:/data/db
     networks:

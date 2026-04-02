@@ -174,9 +174,16 @@ export default function Event() {
                 <h2 className="text-betrixGreen text-2xl self-center">Registered Users</h2>
                 {allData[1].users.map((u, index) => (
                     <div key={index}>
-                        <p className=""><span className="text-betrixGreen">Name:</span> {u.name}</p>
-                        <p className=""><span className="text-betrixGreen">ID:</span> {u.user_id}</p>
-                        <p className=""><span className="text-betrixGreen">Current Balance</span> ${u.balance}</p>
+                        <p><span className="text-betrixGreen">Name:</span> {u.name}</p>
+                        <p><span className="text-betrixGreen">ID:</span> {u.user_id}</p>
+                        <div className="flex items-center justify-between">
+                            <p>
+                                <span className="text-betrixGreen">Current Balance</span> ${u.balance}
+                            </p>
+                            <button className="bg-betrixGreen hover:bg-betrixBrightGreen transition px-3 py-1 rounded-sm text-sm sm:text-base cursor-pointer text-black">
+                                Change Balance
+                            </button>
+                        </div>
                     </div>
                 ))}
             </div>

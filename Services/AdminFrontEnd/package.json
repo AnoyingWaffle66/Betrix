@@ -19,6 +19,7 @@
     "@types/node": "24.10.0",
     "@types/react": "19.2.3",
     "babel-plugin-react-compiler": "1.0.0",
+    "baseline-browser-mapping": "^2.10.13",
     "eslint": "^9",
     "eslint-config-next": "^16.1.0",
     "tailwindcss": "^4"

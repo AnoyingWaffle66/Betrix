@@ -1,5 +1,6 @@
 namespace AdminService;
 
+using System.Configuration;
 using System.Net.Http.Headers;
 using System.Numerics;
 using System.Security.Claims;
@@ -9,32 +10,24 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ActionConstraints;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
-using Microsoft.OpenApi.Validations;
+using Microsoft.VisualBasic;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using Org.BouncyCastle.Asn1.Iana;
-using StackExchange.Redis;
 
 //TODO Fix Error Handling for upstream errors
-//OOPify repeated Code
 
 [Route("/")]
 [ApiController]
 public class adminHTTPController : ControllerBase
 {
     private readonly HttpClient _httpClient;
-    private readonly IConfiguration _config;
     private readonly UserDBContext _dbContext;
     private readonly MongoDBCRUDController _mongoCRUDController;
     private readonly RedisCRUDController _redisCRUDController;
     private readonly MessageProducer _messageProducer;
 
-    public adminHTTPController(IConfiguration config, UserDBContext dbContext, MongoDBCRUDController mongoCRUDCOntroller, RedisCRUDController redisCRUDController, MessageProducer messageProducer)
+    public adminHTTPController(UserDBContext dbContext, MongoDBCRUDController mongoCRUDCOntroller, RedisCRUDController redisCRUDController, MessageProducer messageProducer)
     {
-        _config = config;
         _httpClient = new HttpClient();
         _dbContext = dbContext;
         _mongoCRUDController = mongoCRUDCOntroller;
@@ -43,6 +36,10 @@ public class adminHTTPController : ControllerBase
     }
 
 
+    /// <summary>
+    /// Gets a list of all users of the system, ordered by last name descending
+    /// </summary>
+    /// <returns>ControllerBase.StatusCode with code 200, with a body contianing all active users</returns>
     [HttpGet]
     [Authorize(Roles ="admin")]
     [Route("/sys-users")]
@@ -54,6 +51,10 @@ public class adminHTTPController : ControllerBase
         return StatusCode(200, users);
     }
 
+    /// <summary>
+    /// Gets a list of all Admin user in the system ordered by last name descending.
+    /// </summary>
+    /// <returns>ControllerBase.StatusCode with code 200, with a body contianing all active admin users</returns>
     [HttpGet]
     [Authorize(Roles = "admin")]
     [Route("/sys-admins")]
@@ -67,8 +68,13 @@ public class adminHTTPController : ControllerBase
 
 
 
+    /// <summary>
+    /// Changes the roll of the given user
+    /// </summary>
+    /// <param name="roleChangeData">DTO contianing whose roll to change, and which role to set the user to</param>
+    /// <returns>ControllerBase.StatusCode with code 200 for successful change, 400 if the given roll is invalid, or 500 for internal issues</returns>
     [HttpPatch]
-    [Authorize(Roles =" admin")]
+    [Authorize(Roles ="admin")]
     [Route("/change-role")]
     public async Task<IActionResult> ChangeStatus([FromBody] RoleChangeDTO roleChangeData)
     {
@@ -79,6 +85,18 @@ public class adminHTTPController : ControllerBase
         user.Role = roleChangeData.Role;
         return _dbContext.SaveChanges() == 1? StatusCode(200): StatusCode(500);
 
+    }
+
+    [HttpPatch]
+    [Authorize(Roles ="admin")]
+    [Route("/update-balance/{eventId}")]
+    public async Task<IActionResult> UpdateUSerBalance(string eventId, [FromBody] BalanceChangeDTO balanceChangeData)
+    {
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) return StatusCode(401);
+        if (!_mongoCRUDController.IsAdminForEvent(eventId, adminId)) return StatusCode(401, "Admin not Admin for given event");
+        var success = _mongoCRUDController.UpdateUserBalance(eventId, balanceChangeData.UserId, balanceChangeData.BalanceChangeAmount);
+        return success? StatusCode(200) : StatusCode(500);
     }
 
     [HttpPatch]

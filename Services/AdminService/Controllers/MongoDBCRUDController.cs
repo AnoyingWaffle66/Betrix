@@ -1,17 +1,9 @@
 ﻿namespace AdminService;
 
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Data.Common;
-using System.Linq.Expressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Threading.Tasks;
-using Microsoft.Extensions.Logging.Abstractions;
-using MongoDB;
 using MongoDB.Bson;
 using MongoDB.Driver;
-using MongoDB.Driver.Core.Events;
 
 public class MongoDBCRUDController
 {
@@ -35,6 +27,7 @@ public class MongoDBCRUDController
     {
         return CreateEvent(doc.ToBsonDocument());
     }
+
     public bool CreateEvent(BsonDocument doc)
     {
         bool success = false;
@@ -77,7 +70,7 @@ public class MongoDBCRUDController
         var projection = Builders<BsonDocument>.Projection.Include("admins");
 
         var admins = _events.Find(filter).Project(projection).FirstOrDefault();
-        return (admins != null)? JsonNode.Parse(admins.ToJson())!.AsObject()["admins"]!.AsArray(): null!;
+        return (admins != null) ? JsonNode.Parse(admins.ToJson())!.AsObject()["admins"]!.AsArray() : null!;
     }
 
     public List<JsonObject> GetAdminEvents(string adminId)
@@ -240,8 +233,39 @@ public class MongoDBCRUDController
         var gameStatus = _games.DeleteOne(gameFilter);
 
 
-        return (eventStatus.MatchedCount == 1 && eventStatus.ModifiedCount == 1 && gameStatus.DeletedCount == 1);
+        return eventStatus.MatchedCount == 1 && eventStatus.ModifiedCount == 1 && gameStatus.DeletedCount == 1;
 
+    }
+
+    public int getUserBalance(string eventId, string userId)
+    {
+        var filterBuilder = Builders<BsonDocument>.Filter;
+        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("users.user_id", userId));
+        var projection = Builders<BsonDocument>.Projection.Include("balance").Exclude("_id");
+
+        var balance = _events.Find(filter).Project(projection).FirstOrDefault();
+        return (int)balance.Values.FirstOrDefault();
+    }
+
+
+    public bool UpdateUserBalance(string eventId, string userId, int balanceUpdateAmount)
+    {
+        var filter = Builders<BsonDocument>.Filter.And(
+            Builders<BsonDocument>.Filter.Eq("event_id", eventId),
+            Builders<BsonDocument>.Filter.ElemMatch<BsonDocument>("users",
+                Builders<BsonDocument>.Filter.And(
+                    Builders<BsonDocument>.Filter.Eq("user_id", userId),
+                    Builders<BsonDocument>.Filter.Gte("balance", -balanceUpdateAmount)
+                )
+            )
+        );
+
+        var update = Builders<BsonDocument>.Update
+            .Inc("users.$.balance", balanceUpdateAmount);
+
+        var result = _events.UpdateOne(filter, update);
+
+        return result.ModifiedCount > 0;
     }
 
     public bool RemoveUserFromAllGames(string userId)
@@ -251,7 +275,7 @@ public class MongoDBCRUDController
 
         var status = _events.UpdateMany(filter, update);
 
-        return ((status.IsAcknowledged && status.MatchedCount > 0 && status.ModifiedCount == status.MatchedCount) || CountUserEvents(userId) == 0);
+        return (status.IsAcknowledged && status.MatchedCount > 0 && status.ModifiedCount == status.MatchedCount) || CountUserEvents(userId) == 0;
     }
 
     public int CountUserEvents(string userId)
@@ -259,7 +283,7 @@ public class MongoDBCRUDController
         var filter = Builders<BsonDocument>.Filter.Eq("users.user_id", userId);
         var count = _events.CountDocuments(filter);
 
-        return (int) count;
+        return (int)count;
 
     }
 
@@ -374,7 +398,7 @@ public class MongoDBCRUDController
         return eventStatus.MatchedCount == 1 && eventStatus.ModifiedCount == 1 && gameStatus.MatchedCount == 1 && gameStatus.ModifiedCount == 1;
     }
 
-    public bool  CloseBets(string eventId, string gameId)
+    public bool CloseBets(string eventId, string gameId)
     {
         var filterBuilder = Builders<BsonDocument>.Filter;
         var eventFilter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("games.game_id", gameId));
