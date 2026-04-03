@@ -25,14 +25,16 @@ public class adminHTTPController : ControllerBase
     private readonly MongoDBCRUDController _mongoCRUDController;
     private readonly RedisCRUDController _redisCRUDController;
     private readonly MessageProducer _messageProducer;
+    private readonly IConfiguration _config;
 
-    public adminHTTPController(UserDBContext dbContext, MongoDBCRUDController mongoCRUDCOntroller, RedisCRUDController redisCRUDController, MessageProducer messageProducer)
+    public adminHTTPController(UserDBContext dbContext, MongoDBCRUDController mongoCRUDCOntroller, RedisCRUDController redisCRUDController, MessageProducer messageProducer, IConfiguration config)
     {
         _httpClient = new HttpClient();
         _dbContext = dbContext;
         _mongoCRUDController = mongoCRUDCOntroller;
         _redisCRUDController = redisCRUDController;
         _messageProducer = messageProducer;
+        _config = config;
     }
 
 
@@ -78,6 +80,7 @@ public class adminHTTPController : ControllerBase
     [Route("/change-role")]
     public async Task<IActionResult> ChangeStatus([FromBody] RoleChangeDTO roleChangeData)
     {
+        if (roleChangeData.UserId == _config["OWNER_USER_ID"]) return StatusCode(403, "Cannot Demote Owner Account");
         if (!new List<string>(){"user", "admin"}.Contains(roleChangeData.Role)) return StatusCode(400, "Invalid role");
         var user = _dbContext.Users.FirstOrDefault(u => u.UserId == roleChangeData.UserId);
         if (user == null) return StatusCode(404, "User not Found");
@@ -377,6 +380,7 @@ public class adminHTTPController : ControllerBase
     [Route("/delete-user/{userId}")]
     public async Task<IActionResult> DeletUser(string userId)
     {
+        if (userId == _config["OWNER_USER_ID"]) return StatusCode(403, "Cannot Demote Owner Account");
         var user = _dbContext.Users.FirstOrDefault(u => u.UserId == userId);
         if (user == null) return StatusCode(404, "User not found with that ID");
         if (!user.IsActive) return StatusCode(409);
