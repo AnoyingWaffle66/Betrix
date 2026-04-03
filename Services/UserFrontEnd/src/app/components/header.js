@@ -101,7 +101,7 @@ export default function Header() {
                                 height={60}
                             />
 
-                            <span className="text-4xl font-bold text-betrixGreen hover:text-betrixBrightGreen"></span>
+                            <span className="text-4xl font-bold text-betrixGreen hover:text-betrixBrightGreen">Betrix</span>
                         </div>
                     </Link>
 
