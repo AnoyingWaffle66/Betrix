@@ -8,4 +8,5 @@
     --color-white: #FFFFFF;             /* main text */
     --color-betrixLightGray: #E0E0E0;  /* secondary text */
     --color-betrixRed: #E74C3C;        /* destructive actions */
+    --color-betrixBrightRed: #FF1A1A;
 }

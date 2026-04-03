@@ -180,8 +180,7 @@ export default function Event() {
                             <p>
                                 <span className="text-betrixGreen">Current Balance</span> ${u.balance}
                             </p>
-                            <button className="bg-betrixGreen hover:bg-betrixBrightGreen transition px-3 py-1 rounded-sm text-sm sm:text-base cursor-pointer text-black">
-                                Change Balance
+                            <button className="bg-betrixGreen hover:bg-betrixBrightGreen transition px-3 py-1 rounded-sm text-sm sm:text-base cursor-pointer text-black" onClick={() => router.push(`update-balance?userId=${u.user_id}`)}>Change Balance
                             </button>
                         </div>
                     </div>

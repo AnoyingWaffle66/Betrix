@@ -95,14 +95,13 @@ export default function Header() {
                     <Link href="/">
                         <div className="flex items-center space-x-3">
                             <Image
-                                src="/images/betrixbet.png"
+                                src="/images/betrix.png"
                                 alt="Casino Club Logo"
                                 width={60}
                                 height={60}
                             />
-                            <span className="text-4xl font-bold text-betrixGreen">
-                                Betrix
-                            </span>
+
+                            <span className="text-4xl font-bold text-betrixGreen hover:text-betrixBrightGreen"></span>
                         </div>
                     </Link>
 

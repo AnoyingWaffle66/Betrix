@@ -236,17 +236,39 @@ public class MongoDBCRUDController
         return eventStatus.MatchedCount == 1 && eventStatus.ModifiedCount == 1 && gameStatus.DeletedCount == 1;
 
     }
-
-    public int getUserBalance(string eventId, string userId)
+    public int GetUserBalance(string eventId, string userId)
     {
-        var filterBuilder = Builders<BsonDocument>.Filter;
-        var filter = filterBuilder.And(filterBuilder.Eq("event_id", eventId), filterBuilder.Eq("users.user_id", userId));
-        var projection = Builders<BsonDocument>.Projection.Include("balance").Exclude("_id");
+        var filter = Builders<BsonDocument>.Filter.And(
+            Builders<BsonDocument>.Filter.Eq("event_id", eventId),
+            Builders<BsonDocument>.Filter.ElemMatch(
+                "users",
+                Builders<BsonDocument>.Filter.Eq("user_id", userId)
+            )
+        );
 
-        var balance = _events.Find(filter).Project(projection).FirstOrDefault();
-        return (int)balance.Values.FirstOrDefault();
+        var projection = Builders<BsonDocument>.Projection
+            .ElemMatch<BsonDocument>(
+                "users",
+                Builders<BsonDocument>.Filter.Eq("user_id", userId)
+            )
+            .Exclude("_id");
+
+        var result = _events.Find(filter).Project(projection).FirstOrDefault();
+
+        if (result == null || !result.Contains("users"))
+            return -1;
+
+        var usersArray = result["users"].AsBsonArray;
+        if (usersArray.Count == 0)
+            return -1;
+
+        var userDoc = usersArray[0].AsBsonDocument;
+
+        if (!userDoc.Contains("balance"))
+            return -1;
+
+        return userDoc["balance"].AsInt32;
     }
-
 
     public bool UpdateUserBalance(string eventId, string userId, int balanceUpdateAmount)
     {

@@ -87,6 +87,31 @@ public class adminHTTPController : ControllerBase
 
     }
 
+    [HttpGet]
+    [Authorize(Roles = "admin")]
+    [Route("/user-data/{eventId}/{userId}")]
+    public async Task<ActionResult> GetUserEventData(string eventId, string userId)
+    {
+        var adminId = User.FindFirstValue("sub");
+        if (adminId == null) return StatusCode(401);
+        if (!_mongoCRUDController.IsAdminForEvent(eventId, adminId)) return StatusCode(401, "Admin not Admin for given event");
+        var user = _dbContext.Users.FirstOrDefault(u => u.UserId == userId);
+        if (user == null) return StatusCode(404, "User Not Found");
+        var userBalacne = _mongoCRUDController.GetUserBalance(eventId, userId);
+        if (userBalacne == -1) return StatusCode(404, "User Not In Game");
+        var returnData =
+        new {
+            firstName = user.FirstName,
+            lastName = user.LastName,
+            username = user.Username,
+            user_id = user.UserId,
+            balance = userBalacne
+        };
+
+        return StatusCode(200, returnData);
+
+    }
+
     [HttpPatch]
     [Authorize(Roles ="admin")]
     [Route("/update-balance/{eventId}")]
@@ -95,6 +120,7 @@ public class adminHTTPController : ControllerBase
         var adminId = User.FindFirstValue("sub");
         if (adminId == null) return StatusCode(401);
         if (!_mongoCRUDController.IsAdminForEvent(eventId, adminId)) return StatusCode(401, "Admin not Admin for given event");
+        if ((_mongoCRUDController.GetUserBalance(eventId, balanceChangeData.UserId) + balanceChangeData.BalanceChangeAmount) < 0) return StatusCode(401, "Amount would put account in the negatives");
         var success = _mongoCRUDController.UpdateUserBalance(eventId, balanceChangeData.UserId, balanceChangeData.BalanceChangeAmount);
         return success? StatusCode(200) : StatusCode(500);
     }
