@@ -1,0 +1,22 @@
+# Kind has no CPU/memory fields. After create, cap the node container so a
+# load test cannot pin all host cores (this laptop hard-powers-off under load):
+#   docker update --cpus=6 --memory=8g --memory-swap=8g betrix-control-plane
+#
+# Create:
+#   kind create cluster --config k8s/kind/kind-cluster.yaml
+apiVersion: kind.x-k8s.io/v1alpha4
+kind: Cluster
+name: betrix
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 8082
+        listenAddress: "0.0.0.0"
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            kube-reserved: "cpu=500m,memory=512Mi"
+            system-reserved: "cpu=500m,memory=512Mi"

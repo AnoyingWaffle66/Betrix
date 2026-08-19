@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: userservice
+spec:
+  selector:
+    matchLabels:
+      app: userservice
+  template:
+    metadata:
+      labels:
+        app: userservice
+    spec:
+      containers:
+      - name: userservice
+        image: betrix/user-service:latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        ports:
+        - containerPort: 8080
+        env:
+        - name: JWT_KEY
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: JWT_KEY
+        - name: JWT_ISSUER
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: JWT_ISSUER
+        - name: JWT_AUDIENCE
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: JWT_AUDIENCE
+        - name: DATABASE_SERVER
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: DATABASE_SERVER
+        - name: DATABASE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: DATABASE_NAME
+        - name: DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: DATABASE_USER
+        - name: DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: DATABASE_PASSWORD
+        - name: PASSWORD_SALT
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: PASSWORD_SALT
+        - name: MONGO_INITDB_ROOT_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: MONGO_INITDB_ROOT_USERNAME
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: MONGO_INITDB_ROOT_PASSWORD
+        - name: MONGODB_PORT
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: MONGODB_PORT
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: userservice-secrets
+              key: REDIS_PASSWORD
