@@ -1,7 +1,7 @@
 SHELL := /bin/bash
-LOAD_IMAGES ?= false
+KUBE_COMPOSE_SERVICES := user-service admin-service
 
-.PHONY: up down logs rebuild status check-env help up-kube
+.PHONY: up down logs rebuild status check-env help up-kube down-kube
 
 build: check-env
 	@echo "Building docker containers"
@@ -35,18 +35,52 @@ check-env:
 	@python3 ./BuildScripts/check_env.py
 	@echo -e "\033[92mEnvironment Check passed, proceeding to target... \033[0m\n"
 
-up-kube:
+up-kube: check-env
+	@missing=(); \
+	for svc in $(KUBE_COMPOSE_SERVICES); do \
+		img="betrix/$${svc}:latest"; \
+		if docker image inspect "$$img" >/dev/null 2>&1; then \
+			echo "$$img found locally."; \
+		else \
+			echo "$$img not found locally."; \
+			missing+=("$$svc"); \
+		fi; \
+	done; \
+	if (( $${#missing[@]} )); then \
+		printf "Build missing images with docker compose? [y/N] "; \
+		read -r ans </dev/tty; \
+		if [[ "$$ans" =~ ^[Yy] ]]; then \
+			docker compose build "$${missing[@]}"; \
+		else \
+			echo "Skipping image build."; \
+		fi; \
+	fi
 	kind create cluster --config k8s/kind/kind-cluster.yaml
 	docker update --cpus=6 --memory=8g --memory-swap=8g betrix-control-plane
-ifeq ($(LOAD_IMAGES),true)
-	@echo "load image can fail if betrix/user-service:latest isn't on local machine"
-	@echo "build image first then run 'make up-kube' again"
-	kind load docker-image betrix/user-service:latest --name betrix
-endif
+	@for svc in $(KUBE_COMPOSE_SERVICES); do \
+		img="betrix/$${svc}:latest"; \
+		if docker image inspect "$$img" >/dev/null 2>&1; then \
+			kind load docker-image "$$img" --name betrix; \
+		else \
+			echo "Skipping kind load; $$img is not present."; \
+		fi; \
+	done
 	kubectl create secret generic userservice-secrets \
 		--from-env-file=.env \
-		--from-env-file=Services/UserService/.env
+		--from-env-file=Services/UserService/.env \
+		--dry-run=client -o yaml | kubectl apply -f -
+	kubectl create secret generic adminservice-secrets \
+		--from-env-file=.env \
+		--from-env-file=Services/AdminService/.env \
+		--dry-run=client -o yaml | kubectl apply -f -
+	kubectl create configmap nginx --from-file=nginx.conf=Nginx/nginx.conf \
+		--dry-run=client -o yaml | kubectl apply -f -
 	kubectl apply -f k8s/
+	kubectl wait --for=condition=available --timeout=120s deployment/nginx
+	kubectl port-forward svc/nginx 8082:80
+
+down-kube:
+	kind delete cluster --name betrix
 
 help:
 	@echo "Available targets:"
