@@ -2,8 +2,9 @@
 # load test cannot pin all host cores (this laptop hard-powers-off under load):
 #   docker update --cpus=6 --memory=8g --memory-swap=8g betrix-control-plane
 #
-# Create:
-#   kind create cluster --config k8s/kind/kind-cluster.yaml
+# hostPort is NGINX_PORT from .env (same host port Compose publishes).
+# Create via `make up-kube` so envsubst fills ${NGINX_PORT}.
+# containerPort 80 is the kind *node* port (nginx listen / pod hostPort), not the laptop port.
 apiVersion: kind.x-k8s.io/v1alpha4
 kind: Cluster
 name: betrix
@@ -11,7 +12,7 @@ nodes:
   - role: control-plane
     extraPortMappings:
       - containerPort: 80
-        hostPort: 8082
+        hostPort: ${NGINX_PORT}
         listenAddress: "0.0.0.0"
     kubeadmConfigPatches:
       - |

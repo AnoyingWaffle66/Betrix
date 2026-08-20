@@ -1,5 +1,10 @@
 SHELL := /bin/bash
 KUBE_COMPOSE_SERVICES := user-service admin-service
+KIND_CLUSTER_CONFIG := k8s/kind/kind-cluster.yaml
+
+ifneq (,$(wildcard .env))
+include .env
+endif
 
 .PHONY: up down logs rebuild status check-env help up-kube down-kube
 
@@ -55,7 +60,8 @@ up-kube: check-env
 			echo "Skipping image build."; \
 		fi; \
 	fi
-	kind create cluster --config k8s/kind/kind-cluster.yaml
+	@test -n "$(NGINX_PORT)" || { echo "NGINX_PORT is missing from .env"; exit 1; }
+	NGINX_PORT=$(NGINX_PORT) envsubst '$${NGINX_PORT}' < $(KIND_CLUSTER_CONFIG) | kind create cluster --config=-
 	docker update --cpus=6 --memory=8g --memory-swap=8g betrix-control-plane
 	@for svc in $(KUBE_COMPOSE_SERVICES); do \
 		img="betrix/$${svc}:latest"; \
@@ -77,7 +83,7 @@ up-kube: check-env
 		--dry-run=client -o yaml | kubectl apply -f -
 	kubectl apply -f k8s/
 	kubectl wait --for=condition=available --timeout=120s deployment/nginx
-	kubectl port-forward svc/nginx 8082:80
+	@echo "Nginx is on http://127.0.0.1:$(NGINX_PORT)/"
 
 down-kube:
 	kind delete cluster --name betrix
