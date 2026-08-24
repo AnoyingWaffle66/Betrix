@@ -24,8 +24,22 @@ spec:
         ports:
         - containerPort: 3306
         env:
+          - name: MYSQL_DATABASE
+            value: betrix
           - name: MYSQL_ROOT_PASSWORD
             valueFrom:
               secretKeyRef:
                 name: userservice-secrets
                 key: MYSQL_ROOT_PASSWORD
+        volumeMounts:
+        - name: mysql-init
+          mountPath: /docker-entrypoint-initdb.d/MysqlInit.sql
+          subPath: MysqlInit.sql
+          readOnly: true
+      volumes:
+      - name: mysql-init
+        configMap:
+          name: mysql-init
+          items:
+          - key: MysqlInit.sql
+            path: MysqlInit.sql

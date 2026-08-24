@@ -81,6 +81,8 @@ up-kube: check-env
 		--dry-run=client -o yaml | kubectl apply -f -
 	kubectl create configmap nginx --from-file=nginx.conf=Nginx/nginx.conf \
 		--dry-run=client -o yaml | kubectl apply -f -
+	kubectl create configmap mysql-init --from-file=MysqlInit.sql=Databases/MySQL/MysqlInit.sql \
+		--dry-run=client -o yaml | kubectl apply -f -
 	kubectl apply -f k8s/
 	kubectl wait --for=condition=available --timeout=120s deployment/nginx
 	@echo "Nginx is on http://127.0.0.1:$(NGINX_PORT)/"
