@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adminservice
+spec:
+  selector:
+    matchLabels:
+      app: adminservice
+  template:
+    metadata:
+      labels:
+        app: adminservice
+    spec:
+      containers:
+      - name: adminservice
+        image: betrix/admin-service:latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        ports:
+        - containerPort: 8080
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+        env:
+        - name: JWT_KEY
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: JWT_KEY
+        - name: JWT_ISSUER
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: JWT_ISSUER
+        - name: JWT_AUDIENCE
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: JWT_AUDIENCE
+        - name: DATABASE_SERVER
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: DATABASE_SERVER
+        - name: DATABASE_NAME
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: DATABASE_NAME
+        - name: DATABASE_USER
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: DATABASE_USER
+        - name: DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: DATABASE_PASSWORD
+        - name: MONGO_INITDB_ROOT_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: MONGO_INITDB_ROOT_USERNAME
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: MONGO_INITDB_ROOT_PASSWORD
+        - name: MONGODB_PORT
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: MONGODB_PORT
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: adminservice-secrets
+              key: REDIS_PASSWORD

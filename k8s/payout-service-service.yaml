@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: payoutservice
+spec:
+  selector:
+    app: payoutservice
+  ports:
+  - name: health
+    port: 5000
+    targetPort: 5000
+  - name: zmq
+    port: 3000
+    targetPort: 3000

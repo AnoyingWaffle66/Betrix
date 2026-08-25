@@ -8,54 +8,74 @@ using System.Text.Json;
 
 public class RegistryController : IHostedService, IDisposable
 {
-    private readonly HttpClient _client = new HttpClient();
+    private readonly HttpClient _client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
     private bool _registered = false;
-    private bool _sendingHeartbeat = false;
     private PeriodicTimer? _timer;
-    private Task _completedTask = Task.CompletedTask;
     private readonly IConfiguration _config;
-    
-    private int registerAttmpts = 0;
+    private int registerAttempts = 0;
+    private static readonly Uri RegisterUri = new("http://registryservice:5000/register");
+    private static readonly Uri HeartbeatUri = new("http://registryservice:5000/heartbeat");
 
     public RegistryController(IConfiguration config)
     {
         _config = config;
-
     }
 
     public async Task Register()
     {
-        Console.WriteLine("Attemping Registration...");
+        Console.WriteLine("Attempting Registration...");
 
-        using StringContent postContent = new(JsonSerializer.Serialize(new { url = _config["SERVICE_URL"], serviceName = _config["SERVICE_NAME"], gameType = "PlacementGame" }), Encoding.UTF8, "application/json");
+        using StringContent postContent = new(
+            JsonSerializer.Serialize(new
+            {
+                url = _config["SERVICE_URL"],
+                serviceName = _config["SERVICE_NAME"],
+                gameType = "PlacementGame"
+            }),
+            Encoding.UTF8,
+            "application/json");
 
-        HttpResponseMessage callResponse = await _client.PostAsync("http://registryservice:5000/register", postContent);
-
-        if (callResponse.StatusCode == System.Net.HttpStatusCode.Conflict)
-        {
-            Console.WriteLine("Service name conflict detected! This instance may be misconfigured or duplicated.");
-            Console.WriteLine("Shutting down to avoid duplicate registrations.");
-            Environment.Exit(1);
-        }
-
+        HttpResponseMessage callResponse;
         try
         {
-            callResponse.EnsureSuccessStatusCode();
-            registerAttmpts = 0;
+            callResponse = await _client.PostAsync(RegisterUri, postContent);
         }
-        catch
+        catch (Exception ex)
         {
             _registered = false;
-            registerAttmpts++;
-            Console.WriteLine("Failed to register");
-            if (registerAttmpts >= 10)
+            registerAttempts++;
+            Console.WriteLine($"Failed to register: {ex.Message}");
+            if (registerAttempts >= 10)
             {
-                Console.WriteLine("To Many Registration Attmpts: Shutting Down...");
+                Console.WriteLine("Too many registration attempts: Shutting Down...");
                 Environment.Exit(1);
             }
             return;
         }
 
+        // A prior instance may still hold the name until TTL expires. Take over with heartbeats.
+        if (callResponse.StatusCode == System.Net.HttpStatusCode.Conflict)
+        {
+            Console.WriteLine("Service name already registered; renewing via heartbeat.");
+            _registered = true;
+            registerAttempts = 0;
+            return;
+        }
+
+        if (!callResponse.IsSuccessStatusCode)
+        {
+            _registered = false;
+            registerAttempts++;
+            Console.WriteLine($"Failed to register: HTTP {(int)callResponse.StatusCode}");
+            if (registerAttempts >= 10)
+            {
+                Console.WriteLine("Too many registration attempts: Shutting Down...");
+                Environment.Exit(1);
+            }
+            return;
+        }
+
+        registerAttempts = 0;
         _registered = true;
         var response = await callResponse.Content.ReadAsStringAsync();
         Console.WriteLine("REGISTERED: " + response);
@@ -70,50 +90,48 @@ public class RegistryController : IHostedService, IDisposable
             return;
         }
 
-        using StringContent postContent = new(JsonSerializer.Serialize(new { serviceName = _config["SERVICE_NAME"] }), Encoding.UTF8, "application/json");
-
-        HttpResponseMessage callResponse;
+        using StringContent postContent = new(
+            JsonSerializer.Serialize(new { serviceName = _config["SERVICE_NAME"] }),
+            Encoding.UTF8,
+            "application/json");
 
         try
         {
-            callResponse = await _client.PostAsync("http://registryservice:5000/heartbeat", postContent);
+            var callResponse = await _client.PostAsync(HeartbeatUri, postContent);
 
-            // This will throw if the status code is not 2xx
-            callResponse.EnsureSuccessStatusCode();
-        }
-        catch (HttpRequestException ex)
-        {
-            if (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+            if (callResponse.StatusCode == System.Net.HttpStatusCode.BadRequest ||
+                callResponse.StatusCode == System.Net.HttpStatusCode.NotFound)
             {
-                Console.WriteLine("Error: Received not registered error (404). Attempting to register");
+                Console.WriteLine("Heartbeat rejected; re-registering.");
                 _registered = false;
                 await Register();
                 return;
             }
 
+            callResponse.EnsureSuccessStatusCode();
+        }
+        catch (HttpRequestException ex)
+        {
             Console.WriteLine($"Failed to send heartbeat. HTTP error: {ex.StatusCode}");
             _registered = false;
-            return;
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Unexpected error during heartbeat: {ex.Message}");
             _registered = false;
-            return;
         }
-
-        var response = await callResponse.Content.ReadAsStringAsync();
     }
+
     public void Dispose()
     {
         _timer?.Dispose();
+        _client.Dispose();
     }
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
         Console.WriteLine("Starting Registration and Heartbeat Cycle");
 
-        // Start a background task that won't block startup
         _ = Task.Run(async () =>
         {
             await Register();
@@ -127,10 +145,11 @@ public class RegistryController : IHostedService, IDisposable
 
         return Task.CompletedTask;
     }
+
     public Task StopAsync(CancellationToken cancellationToken)
     {
         Console.WriteLine("Ending Heartbeat");
         _timer?.Dispose();
-        return _completedTask;
+        return Task.CompletedTask;
     }
 }

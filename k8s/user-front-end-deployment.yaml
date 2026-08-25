@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: userfrontend
+spec:
+  selector:
+    matchLabels:
+      app: userfrontend
+  template:
+    metadata:
+      labels:
+        app: userfrontend
+    spec:
+      containers:
+      - name: userfrontend
+        image: betrix/user-front-end:latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        ports:
+        - containerPort: 8080
+          hostPort: 8080

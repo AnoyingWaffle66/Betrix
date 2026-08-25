@@ -29,7 +29,7 @@ async function getGames() {
 
 export default function AddGame() {
     const router = useRouter();
-    const [games, setGames] = useState(null)
+    const [games, setGames] = useState([])
     const [newGameSchema, setNewGameSchema] = useState(null);
 
     useEffect(() => {

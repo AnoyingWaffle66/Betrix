@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: placementgameservice
+spec:
+  selector:
+    matchLabels:
+      app: placementgameservice
+  template:
+    metadata:
+      labels:
+        app: placementgameservice
+    spec:
+      containers:
+      - name: placementgameservice
+        image: betrix/placement-game-service:latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVICE_NAME
+          value: PlacementGame
+        - name: SERVICE_URL
+          value: http://placementgameservice:8080/
