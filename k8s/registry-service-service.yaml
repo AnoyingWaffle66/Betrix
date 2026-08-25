@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: registryservice
+spec:
+  selector:
+    app: registryservice
+  ports:
+  # Clients hardcode registryservice:5000; container listens on PORT (3000 from .env)
+  - port: 5000
+    targetPort: 3000

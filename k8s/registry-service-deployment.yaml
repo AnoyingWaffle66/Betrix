@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: registryservice
+spec:
+  selector:
+    matchLabels:
+      app: registryservice
+  template:
+    metadata:
+      labels:
+        app: registryservice
+    spec:
+      containers:
+      - name: registryservice
+        image: betrix/registry-service:latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        ports:
+        - containerPort: 3000
+        env:
+        - name: PORT
+          valueFrom:
+            secretKeyRef:
+              name: registryservice-secrets
+              key: PORT

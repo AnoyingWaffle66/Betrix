@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payoutservice
+spec:
+  selector:
+    matchLabels:
+      app: payoutservice
+  template:
+    metadata:
+      labels:
+        app: payoutservice
+    spec:
+      containers:
+      - name: payoutservice
+        image: betrix/payout-service:latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        ports:
+        - name: health
+          containerPort: 5000
+        - name: zmq
+          containerPort: 3000
+        env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: payoutservice-secrets
+              key: REDIS_PASSWORD
+        - name: REDIS_PORT
+          valueFrom:
+            secretKeyRef:
+              name: payoutservice-secrets
+              key: REDIS_PORT
+        - name: MONGODB_USER
+          valueFrom:
+            secretKeyRef:
+              name: payoutservice-secrets
+              key: MONGODB_USER
+        - name: MONGODB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: payoutservice-secrets
+              key: MONGODB_PASSWORD
