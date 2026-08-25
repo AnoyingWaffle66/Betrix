@@ -1,12 +1,12 @@
 SHELL := /bin/bash
-KUBE_COMPOSE_SERVICES := user-service admin-service
+KUBE_COMPOSE_SERVICES := user-service admin-service user-front-end admin-front-end placement-game-service payout-service registry-service
 KIND_CLUSTER_CONFIG := k8s/kind/kind-cluster.yaml
 
 ifneq (,$(wildcard .env))
 include .env
 endif
 
-.PHONY: up down logs rebuild status check-env help up-kube down-kube
+.PHONY: up down logs rebuild status check-env help up-kube down-kube restart-kube
 
 build: check-env
 	@echo "Building docker containers"
@@ -79,6 +79,12 @@ up-kube: check-env
 		--from-env-file=.env \
 		--from-env-file=Services/AdminService/.env \
 		--dry-run=client -o yaml | kubectl apply -f -
+	kubectl create secret generic payoutservice-secrets \
+		--from-env-file=Services/PayoutService/.env \
+		--dry-run=client -o yaml | kubectl apply -f -
+	kubectl create secret generic registryservice-secrets \
+		--from-env-file=Services/RegistryService/.env \
+		--dry-run=client -o yaml | kubectl apply -f -
 	kubectl create configmap nginx --from-file=nginx.conf=Nginx/nginx.conf \
 		--dry-run=client -o yaml | kubectl apply -f -
 	kubectl create configmap mysql-init --from-file=MysqlInit.sql=Databases/MySQL/MysqlInit.sql \
@@ -89,6 +95,11 @@ up-kube: check-env
 
 down-kube:
 	kind delete cluster --name betrix
+
+restart-kube: down-kube up-kube
+
+watch-pods:
+	watch "kubectl get pods"
 
 help:
 	@echo "Available targets:"
